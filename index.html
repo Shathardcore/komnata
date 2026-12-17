@@ -3091,7 +3091,7 @@ function build(S){if(S._b)return S._b;var notes=[],chs=[],pos=INTRO,lo=200,hi=0,
  var bl=Math.max(32,Math.min(64,Math.round(ML/32)*16)),trs=S.tr||[0];
  for(var a=0;a<nA;a++){addMel(S.mel,trs[a%trs.length]||0);if(a<nA-1){if(a===0&&S.bsec)addMel(S.bsec,0);else addB(bl,trs[a%trs.length]||0,a%2?12:0,a+(S.d||1))}}
  return S._b={notes:notes,chs:chs,len:pos+16,lo:lo,hi:hi}}
-function makeChart(S,idx){var B=build(S),sp=60/S.bpm/4,gap=[.24,.22,.21][S.d-1],ch=[],last=-9,lastL=-1,P=[];B.notes.forEach(function(n){if(P.indexOf(n.base)<0)P.push(n.base)});P.sort(function(a,b){return a-b});
+function makeChart(S,idx){var B=build(S),sp=60/S.bpm/4,gap=[.24,.22,.21][S.d-1]*(st.md&&st.md.sp>1?Math.pow(1/st.md.sp,.65):1),ch=[],last=-9,lastL=-1,P=[];B.notes.forEach(function(n){if(P.indexOf(n.base)<0)P.push(n.base)});P.sort(function(a,b){return a-b});
  B.notes.forEach(function(n,i){var t=n.st*sp,lane=Math.min(3,Math.floor(P.indexOf(n.base)/P.length*4));var prev=B.notes[i-1];
   if(prev&&lane===lastL&&n.base!==prev.base){lane=n.base>prev.base?Math.min(3,lane+1):Math.max(0,lane-1)}
   if(t-last<gap){n.auto=true;return}n.auto=false;last=t;lastL=lane;ch.push({t:t,l:lane,m:n.m,s:0,dur:Math.max(.14,Math.min(1.1,n.len*sp*.95))})});
@@ -3111,7 +3111,7 @@ function sched(){var S=st.song;if(!S||st.mode!=="play")return;var sp=60/S.bpm/4,
 /* ---------- переопределяем старую ритм-игру ---------- */
 GHstart=function(){st.mode="select";st.sel=Math.min(st.sel,unlockedN()-1);GH.on=true;ghEl.hidden=false;ghc.style.pointerEvents="auto";labels();say("Колонка: выбери песню");pads.forEach(function(p){p.visible=true;p.material.emissiveIntensity=.15});draw()};
 GHstop=function(){GH.on=false;clearInterval(st.timer);st.timer=0;if(st.mode==="play"&&bus)bus.gain.setTargetAtTime(0,AC.currentTime,.05);st.mode="off";if(ghEl)ghEl.hidden=true;ghc.style.pointerEvents="none";window.radioOn=false;pads.forEach(function(p){p.visible=false})};
-function begin(i){if(i>=unlockedN()){toast("🔒 Найди золотую кассету, чтобы открыть эту песню",2000);sfx("bad");return}ensureAudio();if(!AC)return;st.sel=i;var MD=RM[rmI];st.md=MD;var S=st.song=Object.assign({},SONGS[i],{bpm:SONGS[i].bpm*MD.sp,_b:build(SONGS[i])});st.chart=makeChart(S,i);if(MD.mir)st.chart.forEach(function(q){q.l=3-q.l});if(MD.rnd){var rg=rng(1234+i),pl=-1;st.chart.forEach(function(q){var l;do{l=Math.floor(rg()*4)}while(l===pl);q.l=l;pl=l})}st.ft=[1.6,1.2,.95][S.d-1]*(S.bpm>110?.92:1)*(MD.sp>1.2?.85:1);
+function begin(i){if(i>=unlockedN()){toast("🔒 Найди золотую кассету, чтобы открыть эту песню",2000);sfx("bad");return}ensureAudio();if(!AC)return;st.sel=i;var MD=RM[rmI];st.md=MD;var S=st.song=Object.assign({},SONGS[i],{bpm:SONGS[i].bpm*MD.sp,_b:build(SONGS[i])});st.chart=makeChart(S,i);if(MD.mir)st.chart.forEach(function(q){q.l=3-q.l});if(MD.rnd){var rg=rng(1234+i),pl=-1;st.chart.forEach(function(q){var l;do{l=Math.floor(rg()*4)}while(l===pl);q.l=l;pl=l})}st.ft=[1.6,1.2,.95][S.d-1]*(S.bpm>110?.92:1)/Math.pow(MD.sp,1.15);
  if(bus)bus.gain.setTargetAtTime(.55,AC.currentTime,.02);st.t0=AC.currentTime+.6;st.next=st.t0;st.step=0;st.kicks=[];st.sc=0;st.cb=0;st.mx=0;st.hit=0;st.per=0;st.miss=0;st.hp=100;st.pops=[];st.mode="play";st.done=false;
  clearInterval(st.timer);st.timer=setInterval(sched,25);window.radioOn=true;labels();say("♪ "+S.n)}
 GHpress=function(l){if(cur!=="simon")return;if(st.mode==="select"){if(l===0)move(-1);else if(l===1)move(1);else if(l===3)rmCycle(1);else begin(st.sel);return}if(st.mode!=="play")return;
