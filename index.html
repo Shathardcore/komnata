@@ -6725,7 +6725,7 @@ var ON=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(URL_)&&KEY.length>20;
 var SITE="https://shathardcore.github.io/komnata/";
 var ONSITE=location.protocol==="https:"||location.hostname==="localhost";
 var AK="room_auth",CT="room_cloud_t";
-var GOOGLE=false; /* включить после настройки Google в Supabase */
+var GOOGLE=true; /* включить после настройки Google в Supabase */
 /* ключи, которые не уходят в облако и не перезаписываются из него */
 var LOCAL=/^(room_auth|room_cloud_t|room_lb_cfg|room_lb_sent|room_intro_bak|room_set|vol|room_lang|room_mus)$/;
 /* «копилка»: рекорды и открытия, их всегда объединяем */
