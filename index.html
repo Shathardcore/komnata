@@ -13473,6 +13473,11 @@ var _ex=extras;extras=function(dt){_ex.apply(this,arguments);if(!flying())return
  ph+=dt*(2.6+(boost?5:0)+climb*4-(brake?1.2:0));var amp=dive>.35?.12:brake?.28:boost?.85:.6;
  var a=Math.sin(ph)*amp+(dive>.35?-.25:0);dwL.rotation.z=a;dwR.rotation.z=-a;
  /* стреловидность: в пике крылья прижаты назад */ dwL.rotation.y=dive*.5;dwR.rotation.y=-dive*.5};
+/* R — перезапуск полёта (кольца или погоня) */
+var rT=0;function restartFlight(){if(world!=="flight"||Date.now()-rT<1200)return false;if(flightMode==="ghast"&&ghastEscapeDone)return false;if(flightMode!=="ghast"&&typeof flyDone!=="undefined"&&flyDone&&flPh==="done")return false;rT=Date.now();try{sfx("whoosh")}catch(e){}
+ if(typeof transition==="function")transition("flight");else setWorld("flight");return true}
+addEventListener("keydown",function(e){if(e.code!=="KeyR"||e.repeat||window.menuOpen||world!=="flight")return;if(restartFlight()){e.preventDefault();e.stopImmediatePropagation()}},true);
+window.restartFlight=restartFlight;
 window.feelDbg={st:function(){return{ext:ext,lift:lift,roll:rollC,kick:kick,wind:wind.style.opacity}}};
 })();
 </script>
@@ -13552,7 +13557,7 @@ function ctx(){var st=document.getElementById("start");if((st&&!st.hidden)||wind
   if(cur==="shell")return["shell",[K(["E"],"раунд"),K(["1","2","3"],"выбрать"),K(["Esc"],"выйти")]];
   return null}
  if(typeof world==="undefined")return null;
- if(world==="flight"){if(typeof flPh!=="undefined"&&flPh!=="fly"&&flPh!=="escape")return null;return["fly",[K(["W","S"],"нос вниз / вверх"),K(["A","D"],"поворот"),K(["Пробел"],"разгон"),K(["Shift"],"тормоз"),K(["Esc"],"меню")]]}
+ if(world==="flight"){if(typeof flPh!=="undefined"&&flPh!=="fly"&&flPh!=="escape")return null;return["fly",[K(["W","S"],"нос вниз / вверх"),K(["A","D"],"поворот"),K(["Пробел"],"разгон"),K(["Shift"],"тормоз"),K(["R"],"заново"),K(["Esc"],"меню")]]}
  if(typeof inCar!=="undefined"&&inCar)return["car",[K(["W","S"],"газ / тормоз"),K(["A","D"],"руль"),K(["Пробел"],"ручник"),K(["Shift"],"нитро"),K(["B"],"гудок"),K(["C"],"камера"),K(["E"],"выйти")]];
  if(world==="table"||world==="attic")return["table",[K(["Q"],"встать из-за стола")]];
  var L=[K(["W","A","S","D"],"идти"),K(["Пробел"],"прыжок"),K(["Shift"],"бег"),K(["C"],"подкат"),K(["E"],"действие"),K(["R"],"эмоции"),K(["P"],"фото")];
