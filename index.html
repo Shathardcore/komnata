@@ -13242,7 +13242,7 @@ var V=THREE.Vector3;
  var legs=[leg(-.55,-1.4,1),leg(.55,-1.4,1),leg(-.5,1.4,0),leg(.5,1.4,0)];
  /* хвост: цепочка вложенных сегментов — гнётся волной */
  var tail=[],par=dragon,tz=2.8;for(var t=0;t<11;t++){var g=new THREE.Group();g.position.set(0,t?0:-.08,t?.5:tz);par.add(g);var r=.4*(1-t/12.5);sph(r,1,.85,1.7,SC,0,0,.28,g);if(t%2===0&&t<9)cone(r*.35,r*1.1,SC2,0,r*.8,.3,-.6,0,0,g);tail.push(g);par=g}
- var sp=new THREE.Mesh(new THREE.ConeGeometry(.32,.7,4),SC2);sp.rotation.x=Math.PI/2;sp.scale.set(1,1,.25);sp.position.set(0,0,.85);par.add(sp);
+ var sp=new THREE.Mesh(new THREE.ConeGeometry(.22,.5,4),SC2);sp.rotation.x=Math.PI/2;sp.scale.set(1,1,.25);sp.position.set(0,0,.85);par.add(sp);
  /* крылья: кость-рука, три пальца, перепонка */
  function wing(w,s){var root=new V(0,0,0),elb=new V(s*1.4,.35,.2),wr=new V(s*2.7,.55,-.5),tips=[new V(s*6.0,.2,.4),new V(s*5.2,.05,1.7),new V(s*3.9,-.05,2.6)],back=new V(s*.4,-.05,2.2);
   cyl(root,elb,0,.16,.12,SC,w);cyl(elb,wr,0,.12,.09,SC,w);tips.forEach(function(tp){cyl(wr,tp,0,.07,.025,SC2,w)});cone(.06,.3,HRN,wr.x+s*.05,wr.y+.12,wr.z-.15,-.6,0,0,w);
@@ -13328,6 +13328,40 @@ trafficSpawnOne=function(ox,oz){var n0=trafficCars.length;for(var k=0;k<14;k++){
 window.trafficSeen=function(){return trafficCars.filter(function(c){return seen(c.mesh)}).length};
 var _st=startTraffic;startTraffic=function(){_st.apply(this,arguments);want=Math.max(want,trafficCars.length,12)};
 setInterval(function(){if(!trafficActive||world!=="city")return;if(trafficCars.length<want){try{trafficSpawnOne(car.position.x,car.position.z)}catch(e){}}},900);
+})();
+</script>
+<script id="feel-js">
+/* ===== Прицел прячется в мини-играх; дракон ощущается: разгон отдаляет камеру, крен, тряска, потоки ветра ===== */
+(function(){
+/* --- прицел --- */
+var cr=document.querySelector(".cross");setInterval(function(){if(cr)cr.style.visibility=(typeof cur!=="undefined"&&cur)?"hidden":""},120);
+/* --- дракон --- */
+if(typeof flightStep!=="function")return;
+var css=document.createElement("style");css.textContent='#wind{position:fixed;inset:-20%;pointer-events:none;z-index:5;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.0) 0deg,rgba(255,255,255,.0) 5deg,rgba(255,255,255,.55) 5.4deg,rgba(255,255,255,0) 6deg);-webkit-mask:radial-gradient(circle at 50% 50%,transparent 26%,#000 60%);mask:radial-gradient(circle at 50% 50%,transparent 26%,#000 60%);animation:windspin 1.6s linear infinite}@keyframes windspin{to{transform:rotate(6deg) scale(1.03)}}';document.head.appendChild(css);
+var wind=document.createElement("div");wind.id="wind";document.body.appendChild(wind);
+var ext=0,lift=0,rollC=0,kick=0,ph=0,boostWas=false,lastR=0,shk=0,V=THREE.Vector3,fw=new V(),sd=new V();
+function flying(){return world==="flight"&&(flPh==="fly"||flPh==="escape")}
+var _fs=flightStep;flightStep=function(dt){_fs.apply(this,arguments);var on=flying();
+ var sp=on?(flSpd-18)/12:0;/* -0.67 (тормоз) … 1 (разгон) */
+ var boost=on&&keys.Space,brake=on&&(keys.ShiftLeft||keys.ShiftRight);
+ if(boost&&!boostWas){try{sfx("whoosh")}catch(e){}kick=Math.max(kick,.5)}boostWas=boost;
+ if(typeof rIdx!=="undefined"){if(rIdx>lastR&&on){kick=1;shk=.35}lastR=rIdx}
+ ext+=((sp>0?sp*9:sp*4)-ext)*Math.min(1,dt*(sp>0?1.8:3));lift+=((sp>0?sp*1.2:-sp*.8)-lift)*Math.min(1,dt*2);
+ rollC+=((on?flRoll:0)-rollC)*Math.min(1,dt*4);kick=Math.max(0,kick-dt*1.6);shk=Math.max(0,shk-dt*1.2);
+ if(!on){wind.style.opacity=0;return}
+ /* камера: отъезжает назад при разгоне, подъезжает при торможении, кренится в повороте, дрожит на скорости */
+ fw.set(-Math.sin(flYaw),0,-Math.cos(flYaw));cam.position.addScaledVector(fw,-ext);cam.position.y+=lift;
+ var tr=Math.max(0,sp)*.06+shk*.25;if(tr>0){cam.position.x+=(Math.random()-.5)*tr;cam.position.y+=(Math.random()-.5)*tr;cam.position.z+=(Math.random()-.5)*tr}
+ cam.lookAt(flCamL);cam.rotateZ(-rollC*.32);
+ fovT=70+(flSpd-18)*1.15+kick*7;
+ wind.style.opacity=String(Math.max(0,Math.min(.32,(sp-.15)*.45+kick*.15)))};
+/* крылья: машут чаще в разгоне и наборе высоты, раскинуты в планировании и пике */
+var _ex=extras;extras=function(dt){_ex.apply(this,arguments);if(!flying())return;
+ var boost=keys.Space,brake=keys.ShiftLeft||keys.ShiftRight,climb=Math.max(0,flPitch),dive=Math.max(0,-flPitch);
+ ph+=dt*(2.6+(boost?5:0)+climb*4-(brake?1.2:0));var amp=dive>.35?.12:brake?.28:boost?.85:.6;
+ var a=Math.sin(ph)*amp+(dive>.35?-.25:0);dwL.rotation.z=a;dwR.rotation.z=-a;
+ /* стреловидность: в пике крылья прижаты назад */ dwL.rotation.y=dive*.5;dwR.rotation.y=-dive*.5};
+window.feelDbg={st:function(){return{ext:ext,lift:lift,roll:rollC,kick:kick,wind:wind.style.opacity}}};
 })();
 </script>
 </body>
