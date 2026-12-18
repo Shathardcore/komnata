@@ -5897,8 +5897,13 @@ var stepM=new THREE.MeshStandardMaterial({color:0x3a1414,roughness:1}),darkM=new
 var st1=new THREE.Mesh(new THREE.BoxGeometry(1,.02,1),stepM);st1.position.set(HX,HH-1+.01,HZ);netherG.add(st1);
 var pit=new THREE.Mesh(new THREE.BoxGeometry(1,.02,1),darkM);pit.position.set(HX+1,HH-2+.01,HZ);netherG.add(pit);
 var _gh=gh;gh=function(x,z){var ix=Math.round(x),iz=Math.round(z);if(iz===HZ&&ix===HX)return HH-1;if(iz===HZ&&ix===HX+1)return HH-2;return _gh(x,z)};
+/* факелы у лаза, чтобы его было видно издалека */
+var torchL=[];(function(){var stM=new THREE.MeshStandardMaterial({color:0x5a3a1c,roughness:.9}),fM=new THREE.MeshStandardMaterial({color:0xffb040,emissive:0xff8a20,emissiveIntensity:2.4});
+ [[HX-1,HZ],[HX+2,HZ]].forEach(function(c){var x=c[0],z=c[1],y=_gh(x,z);if(!(y>-50))return;var g=new THREE.Group();g.position.set(x+(x<HX?.3:-.3),y,z+.3);
+  var st=new THREE.Mesh(new THREE.BoxGeometry(.1,1.1,.1),stM);st.position.y=.55;g.add(st);var fl=new THREE.Mesh(new THREE.BoxGeometry(.2,.24,.2),fM);fl.position.y=1.2;g.add(fl);
+  var L=new THREE.PointLight(0xff9a3a,1.8,8,2);L.position.y=1.45;g.add(L);netherG.add(g);torchL.push({L:L,f:fl,s:Math.random()*9})})})();
 var mineBusy=false;
-function holeTick(){if(world!=="nether"||mineBusy||busy||window.menuOpen)return;if(Math.round(pz)===HZ&&Math.round(px)===HX+1&&py<HH-1.4){mineBusy=true;fade.style.opacity=1;sfx("whoosh");setTimeout(function(){start()},700)}}
+function holeTick(){if(world==="nether"){var tq=performance.now()/1000;torchL.forEach(function(o){var k=.8+.2*Math.sin(tq*11+o.s)+.12*Math.sin(tq*23+o.s*2);o.L.intensity=1.8*k;o.f.scale.y=.85+.3*k})}if(world!=="nether"||mineBusy||busy||window.menuOpen)return;if(Math.round(pz)===HZ&&Math.round(px)===HX+1&&py<HH-1.4){mineBusy=true;fade.style.opacity=1;sfx("whoosh");setTimeout(function(){start()},700)}}
 
 
 /* ---------- 2. Мини-игра «Глубинный тир» 2.0 ---------- */
@@ -6119,9 +6124,9 @@ function step(dt,rdt){G.t+=dt;G.comboT-=dt;if(G.comboT<=0)G.combo=0;G.inv=Math.m
  var si=secI(G.u);if(si!==G.sec){G.sec=si;banner(SEC[si].n);S("sec")}
  var bossOn=G.u>=.95;if(!bossOn){var tsp=blend(G.u,"sp")+G.t*.015;G.sp+=(tsp-G.sp)*Math.min(1,dt*.8);G.u=Math.min(.95,G.u+G.sp*dt/LEN)}else{G.sp*=Math.max(0,1-dt*2);if(!G.boss)mkBoss()}
  /* камера */
- var lt=(K.KeyA||K.ArrowLeft?-1:0)+(K.KeyD||K.ArrowRight?1:0);G.lean+=(lt-G.lean)*Math.min(1,dt*9);
+ var lt=(K.KeyA||K.ArrowLeft?-1:0)+(K.KeyD||K.ArrowRight?1:0);G.lean+=(lt-G.lean)*Math.min(1,dt*16);
  var f=frame(G.u),f2=frame(G.u+.006),curv=new V3().crossVectors(f.t,f2.t).y,roll=cl(curv*45,-.22,.22)*(G.sp/8)+G.lean*.09;
- var bob=Math.sin(G.t*G.sp*1.7)*.018*(G.sp/8),eye=f.p.clone().add(new V3(0,1.35+bob,0)).add(f.sd.clone().multiplyScalar(G.lean*.72));CAM.position.copy(eye);
+ var bob=Math.sin(G.t*G.sp*1.7)*.018*(G.sp/8),eye=f.p.clone().add(new V3(0,1.35+bob,0)).add(f.sd.clone().multiplyScalar(G.lean*1.35));CAM.position.copy(eye);
  _q.position.copy(eye);_q.lookAt(eye.clone().sub(f.t));_q.rotateY(-aim.x);_q.rotateX(aim.y+G.kick);_q.rotateZ(roll);CAM.quaternion.copy(_q.quaternion);G.kick*=Math.max(0,1-rdt*10);
  if(G.shake>0){CAM.position.x+=(Math.random()-.5)*G.shake*.3;CAM.position.y+=(Math.random()-.5)*G.shake*.3;G.shake=Math.max(0,G.shake-rdt*2)}
  var fov=72+Math.max(0,G.sp-8)*2;if(Math.abs(CAM.fov-fov)>.05){CAM.fov+=(fov-CAM.fov)*Math.min(1,dt*3);CAM.updateProjectionMatrix()}
@@ -6142,8 +6147,12 @@ function step(dt,rdt){G.t+=dt;G.comboT-=dt;if(G.comboT<=0)G.combo=0;G.inv=Math.m
  var my=G.u*LEN;
  G.E.forEach(function(e){if(e.dead)return;e.t+=dt;if(e.fl>0){e.fl-=dt;if(e.fl<=0)e.mats.forEach(function(m){m[0].emissive.copy(m[1]);m[0].emissiveIntensity=m[2]})}
   var d=e.free?0:e.u*LEN-my;
-  if(e.k==="bat"){if(d<24)e.act=true;if(e.act){e.ph+=dt*14;var tgt=CAM.position.clone().add(new V3(Math.sin(e.ph*.3+e.ox)*.9,-.15+e.oy*.4,0)),v=tgt.sub(e.g.position),L=v.length();e.g.position.add(v.multiplyScalar(Math.min(1,dt*(2.6+G.t*.008))));e.g.lookAt(CAM.position);e.g.userData.w1.rotation.x=Math.sin(e.ph)*.8;e.g.userData["w-1"].rotation.x=-Math.sin(e.ph)*.8;if(Math.random()<dt*.6)S("bat");
-    if(L<.7){rm(e);hurt(1)}}}
+  if(e.k==="bat"){if(d<22&&!e.act){e.act=true;e.st=0;e.tt=-Math.random()*.9}if(e.act){e.ph+=dt*14;e.tt+=dt;var fw=new V3();CAM.getWorldDirection(fw);
+     if(e.st===0){var tgt=CAM.position.clone().add(fw.multiplyScalar(6.5)).add(new V3(Math.sin(e.ph*.25+e.ox)*1.5,.25+e.oy*.5,0)),v=tgt.sub(e.g.position);e.g.position.add(v.multiplyScalar(Math.min(1,dt*3.2)));
+      var wn=e.tt>.6;e.g.scale.setScalar(wn?1+.3*Math.abs(Math.sin(e.tt*18)):1);if(wn&&!e.sq){e.sq=1;S("bat");S("bat")}
+      if(e.tt>1.2){e.st=1;e.dv=CAM.position.clone().sub(e.g.position).normalize();e.tt=0;e.g.scale.setScalar(1.1);S("batd")}}
+     else{e.g.position.addScaledVector(e.dv,dt*9);var L=e.g.position.distanceTo(CAM.position);if(L<.75){rm(e);hurt(1)}else if(e.tt>3.5)rm(e)}
+     if(!e.dead&&e.g){e.g.lookAt(CAM.position);e.g.userData.w1.rotation.x=Math.sin(e.ph)*.8;e.g.userData["w-1"].rotation.x=-Math.sin(e.ph)*.8;if(Math.random()<dt*.5)S("bat")}}}
   else if(e.k==="slime"){var b=e.g.userData.body;b.scale.y=.75*(1+.14*Math.sin(G.t*6+e.u*50));if(d<.9&&d>-1){rm(e);hurt(1);parts(e.g.position.clone().add(new V3(0,.5,0)),20,0xff6a10,5,1);S("splat");G.sp*=.55}}
   else if(e.k==="tnt"){e.g.userData.fuse.scale.setScalar(1+.5*Math.sin(G.t*20))}
   else if(e.k==="gem"){e.g.rotation.y+=dt*2}
