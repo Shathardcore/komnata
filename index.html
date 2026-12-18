@@ -5701,6 +5701,10 @@ window.LANG=L;var D={
 "↺ Авторестарт при первом промахе: выкл": [
 "↺ Auto-restart on first miss: off",
 "↺ Авторестарт при першому промаху: вимк"
+],
+"↺ Заново": [
+"↺ Again",
+"↺ Знову"
 ]
 },I=L==="en"?0:1;
 window.i18nPick=function(ru,en,uk,cat){return L==="en"?en:L==="uk"?uk:L==="cat"?(cat||ru):ru};
@@ -8659,7 +8663,7 @@ GHpress=function(l){if(cur!=="simon")return;if(st.mode==="select"){if(l===0)move
 function move(d){var p=ORD.indexOf(st.sel);st.sel=ORD[(p+d+ORD.length)%ORD.length];sfx("click");draw()}
 function labels(){var b=document.querySelectorAll("#ghb button"),L=st.mode==="select"?["▲","▼","▶","⚙"]:["D","F","J","K"];b.forEach(function(x,i){x.textContent=L[i]})}
 GHstep=function(dt){if(st.mode==="select"){draw();return}if(st.mode!=="play")return;sched();var t=AC.currentTime-st.t0,S=st.song,sp=60/S.bpm/4,len=st.len*sp;
- st.chart.forEach(function(q){if(!q.s&&t>q.t+.15){q.s=-1;st.cb=0;st.miss++;if(SDo)st.sdRe=1;else st.hp-=6}});if(st.sdRe){st.sdRe=0;var ri=st.sel;try{startGame("simon")}catch(e){}setTimeout(function(){try{begin(ri)}catch(e){}},60);return}
+ st.chart.forEach(function(q){if(!q.s&&t>q.t+.15){q.s=-1;st.cb=0;st.miss++;if(SDo)st.sdRe=1;else st.hp-=6}});if(st.sdRe){st.sdRe=0;try{if(bus){bus.gain.cancelScheduledValues(AC.currentTime);bus.gain.setValueAtTime(0,AC.currentTime)}}catch(e){}osc("sawtooth",160,70,.25,.06);begin(st.sel);say("↺ Заново");return}
  for(var i=0;i<4;i++){st.fl[i]=Math.max(0,st.fl[i]-dt*5);pads[i].material.emissiveIntensity=Math.max(.15,pads[i].material.emissiveIntensity-dt*6)}
  st.pops=st.pops.filter(function(p){p.t+=dt;return p.t<.45});
  var now=AC.currentTime;while(st.kicks.length>1&&st.kicks[1]<=now)st.kicks.shift();var lv=st.kicks.length&&st.kicks[0]<=now?Math.exp(-(now-st.kicks[0])*7):0;window.radioLvl=lv;c1.scale.set(1+lv*.14,1,1+lv*.14);c2.scale.set(1+lv*.14,1+lv*.6,1+lv*.14);
