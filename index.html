@@ -13651,6 +13651,7 @@ var rT=0;function restartFlight(){if(world!=="flight"||Date.now()-rT<1200)return
  if(typeof transition==="function")transition("flight");else setWorld("flight");return true}
 addEventListener("keydown",function(e){if(e.code!=="KeyR"||e.repeat||window.menuOpen||world!=="flight")return;if(restartFlight()){e.preventDefault();e.stopImmediatePropagation()}},true);
 window.restartFlight=restartFlight;
+setInterval(function(){if((world!=="flight"||window.menuOpen||!flying())&&wind.style.opacity!=="0")wind.style.opacity="0"},100);
 window.feelDbg={st:function(){return{ext:ext,lift:lift,roll:rollC,kick:kick,wind:wind.style.opacity}}};
 })();
 </script>
