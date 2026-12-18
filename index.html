@@ -5613,6 +5613,10 @@ window.LANG=L;var D={
 "Кругов тут столько — Габен не пересчитает.": [
 "So many loops here — Gabe couldn't count them.",
 "Кіл тут стільки — Гейб не перелічить."
+],
+"откроются, когда найдёшь": [
+"unlock once you find them",
+"відкриються, коли знайдеш"
 ]
 },I=L==="en"?0:1;
 window.i18nPick=function(ru,en,uk,cat){return L==="en"?en:L==="uk"?uk:L==="cat"?(cat||ru):ru};
@@ -12428,18 +12432,22 @@ var GRP=[["Игра",["speedrun","ach","play"]],["Миссии",["dr","wb","dg"]
 var LOOPS={dr:["dr1","dr2","dr3"],wb:["wb1","wb2","wb3"],dg:["dg1","dg2","dg3"]},LT={dr:"Драконьи кольца",wb:"Паутинный забег",dg:"Собаколюды: комбо ×20"};
 var cur="speedrun",loopI={dr:0,wb:0,dg:0},LBC2={};try{cur=localStorage.getItem("room_lbcur")||"speedrun"}catch(e){}
 function M(id){return MODES.find(function(m){return m[0]===id})}
+/* без спойлеров: таблица видна, только если у игрока есть свой результат в этом режиме */
+var OPEN={speedrun:1,ach:1,play:1};
+function had(id){if(OPEN[id])return true;var m=M(id);if(!m)return false;var v=0;try{v=+m[3]()||0}catch(e){}if(v>0||myB(id)>0)return true;if(id==="rsum")return MODES.some(function(x){return /^s\d+$/.test(x[0])&&had(x[0])});return false}
+function seenE(id){return LOOPS[id]?LOOPS[id].some(had):had(id)}
 function entryMode(id){return LOOPS[id]?LOOPS[id][loopI[id]]:id}
 function draw(){if(document.activeElement!==nkI)nkI.value=nick();st.textContent=!ON?"Онлайн не подключён · показаны только твои рекорды":!nick()?"Впиши ник — он сохранится сам, и рекорды попадут в общую таблицу":"Рекорды отправляются сами, как только ты их ставишь";
- if(!M(entryMode(cur))&&!LOOPS[cur])cur="speedrun";
- var side='';GRP.forEach(function(g){side+='<div class="gh">'+g[0]+'</div>';g[1].forEach(function(id){var m=M(LOOPS[id]?LOOPS[id][0]:id);if(!m)return;var t=LOOPS[id]?LT[id]:m[2];side+='<button class="sb'+(id===cur?' on':'')+'" data-id="'+id+'"><i>'+m[1]+'</i><span>'+esc(t)+'</span></button>'})});
+ if((!M(entryMode(cur))&&!LOOPS[cur])||!seenE(cur))cur="speedrun";if(LOOPS[cur]&&!had(LOOPS[cur][loopI[cur]]))loopI[cur]=LOOPS[cur].findIndex(had);var hid=0;
+ var side='';GRP.forEach(function(g){if(!g[1].some(function(id){return M(LOOPS[id]?LOOPS[id][0]:id)&&seenE(id)})){g[1].forEach(function(id){if(M(LOOPS[id]?LOOPS[id][0]:id))hid++});return}side+='<div class="gh">'+g[0]+'</div>';g[1].forEach(function(id){var m=M(LOOPS[id]?LOOPS[id][0]:id);if(!m)return;if(!seenE(id)){hid++;return}var t=LOOPS[id]?LT[id]:m[2];side+='<button class="sb'+(id===cur?' on':'')+'" data-id="'+id+'"><i>'+m[1]+'</i><span>'+esc(t)+'</span></button>'})});
  var mid=entryMode(cur),m=M(mid),title=LOOPS[cur]?LT[cur]:m[2],my=ON?myB(mid):Math.floor(m[3]());
  var h='<div class="ph"><i>'+m[1]+'</i><b>'+esc(title)+'</b></div>';
- if(LOOPS[cur])h+='<div class="lp">'+["Круг I","Круг II","Круг III"].map(function(t,k){return '<button data-l="'+k+'" class="'+(k===loopI[cur]?'on':'')+'">'+t+'</button>'}).join("")+'</div>';
+ if(LOOPS[cur])h+='<div class="lp">'+["Круг I","Круг II","Круг III"].map(function(t,k){return had(LOOPS[cur][k])?'<button data-l="'+k+'" class="'+(k===loopI[cur]?'on':'')+'">'+t+'</button>':''}).join("")+'</div>';
  h+='<div class="tb">';var c=LBC2[mid];
  if(!ON)h+='<div class="e">Онлайн не подключён</div>';else if(!c||!c.rows)h+='<div class="e">'+(c&&c.e?"Нет связи":"…")+'</div>';else if(!c.rows.length)h+='<div class="e">Пока пусто — стань первым</div>';
  else h+=c.rows.map(function(r,i){return '<div class="r'+(r.name===nick()?' me':'')+(i<3?' t'+(i+1):'')+'"><i>'+(i+1)+'</i><span class="nm notr" title="'+esc(r.name)+'">'+esc(r.name)+'</span>'+(r.v?'<b class="vf">✓</b>':'<b></b>')+'<em>'+fmt(m,r.score)+'</em></div>'}).join("");
  h+='</div><div class="mine">Твой рекорд: <b>'+(my?fmt(m,my):'—')+'</b></div>';
- var osd=g.querySelector(".sd"),sTop=osd?osd.scrollTop:-1;g.innerHTML='<div class="sd">'+side+'</div><div class="pn">'+h+'</div>';if(sTop>=0)g.querySelector(".sd").scrollTop=sTop;
+ if(hid)side+='<div class="gh hid">🔒 Ещё '+hid+' — откроются, когда найдёшь</div>';var osd=g.querySelector(".sd"),sTop=osd?osd.scrollTop:-1;g.innerHTML='<div class="sd">'+side+'</div><div class="pn">'+h+'</div>';if(sTop>=0)g.querySelector(".sd").scrollTop=sTop;
  g.querySelectorAll(".sb").forEach(function(b){b.onclick=function(){cur=b.dataset.id;try{localStorage.setItem("room_lbcur",cur)}catch(e){}draw()}});
  g.querySelectorAll(".lp button").forEach(function(b){b.onclick=function(){loopI[cur]=+b.dataset.l;draw()}});
  if(sTop<0){var on=g.querySelector(".sb.on");if(on&&on.scrollIntoView)on.scrollIntoView({block:"nearest"})}
