@@ -12236,16 +12236,17 @@ if(typeof toast==="function"){var _to=toast;toast=function(s){if(typeof s==="str
 if(typeof say==="function"){var _sy=say;say=function(s){if(typeof s==="string"&&kind&&world==="city"&&typeof mission!=="undefined"&&mission.active&&mercy(kind))s=s.replace(/(\d+)\s*с(?![а-яё])/,"∞ с");if(typeof s==="string"&&typeof mission!=="undefined"&&mission.active&&mission.stage===2)s=s.replace(/Собаколюды (\d+)\/(\d+)/,"Собаколюды · комбо $1/$2");return _sy.apply(this,[s].concat([].slice.call(arguments,1)))}}
 /* ---------- 3. круги НГ+: у каждого свой мир ---------- */
 var cv=document.getElementById("c"),film=document.createElement("canvas");film.id="r17film";film.width=256;film.height=256;
-var css=document.createElement("style");css.textContent="#r17film{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;mix-blend-mode:overlay;opacity:.0;transition:opacity 1s}#r17film.on{opacity:.55}";document.head.appendChild(css);
+var css=document.createElement("style");css.textContent="#r17film{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;mix-blend-mode:overlay;opacity:.0;transition:opacity 1s}#r17film.on{opacity:.55}#r17film.on.soft{opacity:.2}";document.head.appendChild(css);
 if(cv&&cv.parentNode)cv.parentNode.insertBefore(film,cv.nextSibling);
 var fx=film.getContext("2d"),curL=-1,mir=false;
 function lvl(){try{return window.r8Dbg?r8Dbg.L():0}catch(e){return 0}}
-function apply(l){curL=l;mir=l===2;if(!cv)return;
- cv.style.filter=l===1?"sepia(.55) saturate(.75) contrast(1.08) brightness(.97)":l===2?"hue-rotate(-28deg) saturate(1.25) contrast(1.05)":"";
- cv.style.transform=mir?"scaleX(-1)":"";film.classList.toggle("on",l===1)}
+var curSoft=null;function softW(){return !(typeof world!=="undefined"&&(world==="room"||world==="table"))}
+function apply(l){curL=l;mir=l===2;curSoft=softW();if(!cv)return;
+ cv.style.filter=l===1?(curSoft?"sepia(.2) saturate(.92) contrast(1.03)":"sepia(.55) saturate(.75) contrast(1.08) brightness(.97)"):l===2?"hue-rotate(-28deg) saturate(1.25) contrast(1.05)":"";
+ cv.style.transform=mir?"scaleX(-1)":"";film.classList.toggle("on",l===1);film.classList.toggle("soft",!!curSoft)}
 var ft=0;function grain(){if(curL!==1)return;var d=fx.createImageData(256,256),a=d.data;for(var i=0;i<a.length;i+=4){var v=Math.random()*255|0;a[i]=a[i+1]=a[i+2]=v;a[i+3]=60}fx.putImageData(d,0,0);
  if(Math.random()<.35){fx.fillStyle="rgba(255,255,255,.7)";fx.fillRect(Math.random()*256|0,0,1,256)}if(Math.random()<.2){fx.fillStyle="rgba(0,0,0,.6)";fx.fillRect(Math.random()*256|0,0,2,256)}}
-setInterval(function(){var l=(typeof world!=="undefined"&&(window.mineOn||window.vsOn||window.catOn))?0:lvl();if(l!==curL)apply(l);grain()},90);
+setInterval(function(){var l=(typeof world!=="undefined"&&(window.mineOn||window.vsOn||window.catOn))?0:lvl();if(l!==curL||softW()!==curSoft)apply(l);grain()},90);
 /* зеркальный круг: лево и право меняются местами */
 if(typeof look==="function"){var _lk=look;look=function(dx,dy){return _lk.call(this,mir?-dx:dx,dy)}}
 var SW={KeyA:"KeyD",KeyD:"KeyA",ArrowLeft:"ArrowRight",ArrowRight:"ArrowLeft"},KY={KeyA:"a",KeyD:"d",ArrowLeft:"ArrowLeft",ArrowRight:"ArrowRight"};
