@@ -13347,17 +13347,16 @@ function turnB(dx,dy){if(!B||B.over)return;var l=B.q.length?B.q[B.q.length-1]:B.
 function jumpB(){if(!B||B.over||B.jumpCd>0||B.air)return;B.wantJump=true}
 function blocked(x,y){return rock(x,y)||eAt(x,y)||octCore(x,y)}
 function move(){var h=B.s[0];
- /* в воздухе: голова летит 2 клетки за 2 шага, тело ждёт; приземление — обычная клетка */
- if(B.air>0){B.air--;if(B.air>0)return;var L=B.jumpTo;B.ah=null;B.jump=false;
-  if(blocked(L.x,L.y)||B.s.slice(0,-1).some(function(s){return s.x===L.x&&s.y===L.y})){hurt("wall");return}
-  var F=B.jumpFrom,ddx=Math.sign(L.x-F.x),ddy=Math.sign(L.y-F.y),nn=Math.max(Math.abs(L.x-F.x),Math.abs(L.y-F.y));for(var k=1;k<nn;k++){B.s.unshift({x:F.x+ddx*k,y:F.y+ddy*k});if(B.grow>0)B.grow--;else B.s.pop()}
-  step(L.x,L.y,true);return}
+ /* в воздухе: змея ползёт как обычно (по клетке за шаг), голова летит над препятствиями 3 шага; проверка только на клетке приземления */
+ if(B.air>0){var d0=B.dir,ax=h.x+d0.x,ay=h.y+d0.y;B.air--;B.jStep=(B.jStep||0)+1;
+  if(B.air===0){B.jump=false;if(blocked(ax,ay)||B.s.slice(0,-1).some(function(s,i){return i>0&&s.x===ax&&s.y===ay})){B.jStep=0;hurt("wall");return}step(ax,ay,true,true);return}
+  step(ax,ay,false,true);return}
  if(B.q.length){var q=B.q[0];if(!(q.x===-B.dir.x&&q.y===-B.dir.y))B.dir=q;B.q.shift()}var d=B.dir;
- if(B.wantJump){B.wantJump=false;var lx=h.x+d.x*3,ly=h.y+d.y*3;if(!blocked(lx,ly)&&!B.s.slice(0,-2).some(function(s){return s.x===lx&&s.y===ly})){B.air=4;B.airT=0;B.airDur=4*B.fr;B.ah={x:h.x,y:h.y};B.jumpFrom={x:h.x,y:h.y};B.jumpTo={x:lx,y:ly};B.jump=true;B.jumpCd=.5;snd("jump");return}else snd("deny")}
+ if(B.wantJump){B.wantJump=false;var lx=h.x+d.x*3,ly=h.y+d.y*3;if(!rock(h.x+d.x,h.y+d.y)||true){if(!blocked(lx,ly)&&!B.s.slice(0,-3).some(function(s){return s.x===lx&&s.y===ly})){B.air=2;B.jStep=1;B.jump=true;B.jumpCd=.5;B.jumpFrom={x:h.x,y:h.y};snd("jump");step(h.x+d.x,h.y+d.y,false,true);return}else snd("deny")}}
  var nx=h.x+d.x,ny=h.y+d.y;
  if(rock(nx,ny)){hurt("wall");return}var hitSelf=B.s.slice(0,-1).some(function(s,i){return i>0&&s.x===nx&&s.y===ny});if(hitSelf){hurt("self");return}if(eAt(nx,ny)){hurt("enemy");return}if(octCore(nx,ny)){hurt("core");return}
  step(nx,ny,false)}
-function step(nx,ny,landed){var grow=B.grow>0,lt=B.s[B.s.length-1];B.s.unshift({x:nx,y:ny});if(grow)B.grow--;else B.s.pop();B.lastTail=grow?null:{x:lt.x,y:lt.y};B.sf=landed?1:0;
+function step(nx,ny,landed,airStep){if(!airStep)B.jStep=0;var grow=B.grow>0,lt=B.s[B.s.length-1];B.s.unshift({x:nx,y:ny});if(grow)B.grow--;else B.s.pop();B.lastTail=grow?null:{x:lt.x,y:lt.y};B.sf=0;
  for(var i=B.ap.length-1;i>=0;i--){var a=B.ap[i];if(a.x===nx&&a.y===ny){eat(a,i)}}
  B.maxLen=Math.max(B.maxLen,B.s.length);if(landed)boomFx(nx,ny,"#5be3a8",6);capture()}
 function eat(a,i){B.ap.splice(i,1);B.grow=(B.grow||0)+(a.g?3:1);B.score+=a.g?40:a.b?25:10;snd(a.g||a.b?"pickup":"blip");boomFx(a.x,a.y,a.g?"#ffd24a":a.b?"#5aa8ff":"#ff6b6b",6);
@@ -13386,7 +13385,7 @@ function update(dt){B.t+=dt;if(B.msgT>0)B.msgT-=dt;if(B.inv>0)B.inv-=dt;if(B.jum
  octStep(dt)}
 /* ---------- рисование на мониторе ---------- */
 function draw(){var X=tx,h=B.s[0];C=VH/(12+2*(B.zoom||0));HX=Math.ceil(VW/C/2)+1;HY=Math.ceil(VH/C/2)+1;
- var jk=B.air&&B.jumpFrom?Math.min(1,B.airT/(B.airDur||.3)):0,jf=!!(B.air&&B.jumpFrom),sf=B.sf==null?1:B.sf,h1=B.s[1]||h,vhx=h1.x+(h.x-h1.x)*sf,vhy=h1.y+(h.y-h1.y)*sf,camX=jf?B.jumpFrom.x+(B.jumpTo.x-B.jumpFrom.x)*jk:vhx,camY=jf?B.jumpFrom.y+(B.jumpTo.y-B.jumpFrom.y)*jk:vhy,f=jk;
+ var jA=(B.jStep||0)>0,jk=jA?Math.min(1,((B.jStep-1)+(B.sf==null?1:B.sf))/3):0,jf=false,sf=B.sf==null?1:B.sf,h1=B.s[1]||h,vhx=h1.x+(h.x-h1.x)*sf,vhy=h1.y+(h.y-h1.y)*sf,camX=jf?B.jumpFrom.x+(B.jumpTo.x-B.jumpFrom.x)*jk:vhx,camY=jf?B.jumpFrom.y+(B.jumpTo.y-B.jumpFrom.y)*jk:vhy,f=jk;
  var shx=B.shake>0?(Math.random()-.5)*4*B.shake/.25:0,shy=B.shake>0?(Math.random()-.5)*4*B.shake/.25:0;
  var ox=VW/2-(camX+.5)*C+shx,oy=VH/2-(camY+.5)*C+shy;
  function sx(x){return Math.round(ox+x*C)}function sy(y){return Math.round(oy+y*C)}function cell(x,y,p,col){var a=sx(x),b=sy(y);X.fillStyle=col;X.fillRect(a+p,b+p,sx(x+1)-a-2*p,sy(y+1)-b-2*p)}
@@ -13403,8 +13402,8 @@ function draw(){var X=tx,h=B.s[0];C=VH/(12+2*(B.zoom||0));HX=Math.ceil(VW/C/2)+1
   var cx=sx(o.x-2),cy=sy(o.y-2);X.fillStyle="#9040c0";X.fillRect(cx+1,cy+1,4*C-2,4*C-2);X.fillStyle="#b060e0";X.fillRect(cx+4,cy+4,4*C-8,2*C);X.fillStyle="#fff";X.fillRect(cx+C*.9,cy+C*1.3,8,8);X.fillRect(cx+C*2.4,cy+C*1.3,8,8);X.fillStyle="#1a0a2a";X.fillRect(cx+C*.9+3+(h.x>o.x?2:0),cy+C*1.3+3,4,4);X.fillRect(cx+C*2.4+3+(h.x>o.x?2:0),cy+C*1.3+3,4,4)}
  /* змея: строго по клеткам */
  var n=B.s.length,blink=B.inv>0&&Math.floor(B.inv*12)%2;if(!blink){for(var i=n-1;i>=(jf?0:1);i--){var sg=B.s[i],k=1-i/Math.max(8,n)*.55;var bc=B.over&&!B.win?"#8a8aa0":"rgba(91,227,168,"+k+")";if(i===n-1&&B.lastTail&&sf<1&&n>1){var tl=B.lastTail,tx2=tl.x+(sg.x-tl.x)*sf,ty2=tl.y+(sg.y-tl.y)*sf,x0=Math.min(tx2,sg.x),y0=Math.min(ty2,sg.y),x1=Math.max(tx2,sg.x)+1,y1=Math.max(ty2,sg.y)+1;X.fillStyle=bc;X.fillRect(Math.round(ox+x0*C)+1,Math.round(oy+y0*C)+1,Math.round((x1-x0)*C)-2,Math.round((y1-y0)*C)-2)}else cell(sg.x,sg.y,1,bc)}
-  var lift=jf?Math.sin(jk*Math.PI)*C*.45:0,hs=sx(h.x+1)-sx(h.x),sc=1+(jf?Math.sin(jk*Math.PI)*.35:0),hw=(hs-2)*sc;
-  if(jf){var shk=1-Math.sin(jk*Math.PI)*.45;X.fillStyle="rgba(0,0,0,"+(.28*shk)+")";X.beginPath();X.ellipse(hcx+hs/2,hcy+hs/2+2,hs*.42*shk,hs*.26*shk,0,0,7);X.fill()}
+  var lift=jA?Math.sin(jk*Math.PI)*C*.45:0,hs=sx(h.x+1)-sx(h.x),sc=1+(jA?Math.sin(jk*Math.PI)*.35:0),hw=(hs-2)*sc;
+  if(jA){var shk=1-Math.sin(jk*Math.PI)*.45;X.fillStyle="rgba(0,0,0,"+(.28*shk)+")";X.beginPath();X.ellipse(hcx+hs/2,hcy+hs/2+2,hs*.42*shk,hs*.26*shk,0,0,7);X.fill()}
   var hx=Math.round(hcx+hs/2-hw/2),hy=Math.round(hcy+hs/2-hw/2-lift);X.fillStyle=B.over&&!B.win?"#8a8aa0":"#5be3a8";X.fillRect(hx,hy,Math.round(hw),Math.round(hw));
   var d=B.dir,e1=Math.max(2,Math.round(hw*.16)),ex2=d.x?(d.x>0?hw*.62:hw*.2):hw*.24,ey2=d.y?(d.y>0?hw*.62:hw*.2):hw*.24;X.fillStyle="#0d0b16";X.fillRect(Math.round(hx+ex2),Math.round(hy+ey2),e1,e1);X.fillRect(Math.round(hx+(d.x?ex2:hw*.62)),Math.round(hy+(d.y?ey2:hw*.62)),e1,e1)}
  B.fx.forEach(function(q){var k2=1-q.t/q.l;X.globalAlpha=k2;X.fillStyle=q.c;var sz=q.big?C*2:3;X.fillRect(Math.round(ox+q.x*C)-sz/2,Math.round(oy+q.y*C)-sz/2,sz,sz)});X.globalAlpha=1;
@@ -13422,7 +13421,7 @@ var pm=new THREE.MeshBasicMaterial({color:0x5be3a8}),pd=new THREE.MeshBasicMater
 var pHead=new THREE.Mesh(new THREE.BoxGeometry(cs*.9,cs*.9,cs*.9),pm);popG.add(pHead);
 var pEye1=new THREE.Mesh(new THREE.BoxGeometry(cs*.18,cs*.18,cs*.05),pd),pEye2=pEye1.clone();pHead.add(pEye1);pHead.add(pEye2);
 var pTrail=[];for(var i=0;i<3;i++){var m=new THREE.Mesh(new THREE.BoxGeometry(cs*.8,cs*.8,cs*.8),new THREE.MeshBasicMaterial({color:0x5be3a8,transparent:true,opacity:.7-i*.2}));popG.add(m);pTrail.push(m)}
-function pop3d(){if(!B||!B.air||!B.jumpFrom){popG.visible=false;return}var f=Math.min(1,B.airT/(B.airDur||.3)),z=Math.sin(f*Math.PI);popG.visible=true;cs=1.1/VW*C;
+function pop3d(){if(!B||!(B.jStep>0)){popG.visible=false;return}var f=Math.min(1,((B.jStep-1)+(B.sf==null?1:B.sf))/3),z=Math.sin(f*Math.PI);popG.visible=true;cs=1.1/VW*C;
  var d=B.dir;/* голова в центре экрана; поднимается из плоскости монитора */pHead.position.set(0,0,.01+z*.16);pHead.scale.setScalar(1+z*.5);pHead.rotation.set(-d.y*z*.6,d.x*z*.6,0);
  pEye1.position.set(cs*(d.x*.2+(d.y? -.2:0)),cs*(-d.y*.2+(d.x?.2:0)),cs*.46);pEye2.position.set(cs*(d.x*.2+(d.y?.2:0)),cs*(-d.y*.2+(d.x?-.2:0)),cs*.46);
  pTrail.forEach(function(m,i){var k=(i+1)*.8;m.position.set(-d.x*cs*k,d.y*cs*k,.01+z*.16*Math.max(0,1-(i+1)*.3));m.scale.setScalar(1+z*.3*(1-i*.3))})}
