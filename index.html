@@ -4505,6 +4505,10 @@ window.LANG=L;var D={
 "нет связи с таблицей": [
 "no connection to the leaderboard",
 "немає зв'язку з таблицею"
+],
+"↑ ↓ — песня · ← → — режим · E — играть · Esc — выйти": [
+"↑ ↓ — song · ← → — mode · E — play · Esc — exit",
+"↑ ↓ — пісня · ← → — режим · E — грати · Esc — вийти"
 ]
 },I=L==="en"?0:1;
 window.i18nPick=function(ru,en,uk,cat){return L==="en"?en:L==="uk"?uk:L==="cat"?(cat||ru):ru};
@@ -7555,7 +7559,7 @@ function selUI(){var vis=GH.on&&st.mode==="select";window.__rhSel=vis;if(vis&&do
  h+='<button class="go"'+(lk?" disabled":"")+'>▶ Играть</button>';sDt.innerHTML=h;
  sDt.querySelectorAll(".md button").forEach(function(x){x.onclick=function(){rmI=+x.dataset.m;try{localStorage.setItem("room_rmode",rmI)}catch(e){}sfx("click");draw()}});
  var g=sDt.querySelector(".go");if(g)g.onclick=function(){begin(st.sel)};
- sel.querySelector(".ft").textContent=touch?"Нажми на песню дважды, чтобы играть":"↑ ↓ — песня · ← → — режим · E — играть · Q — выйти"}
+ sel.querySelector(".ft").textContent=touch?"Нажми на песню дважды, чтобы играть":"↑ ↓ — песня · ← → — режим · E — играть · Esc — выйти"}
 setInterval(function(){if(!GH.on&&(!sel.hidden||rhBg.classList.contains("on"))){sel.hidden=true;rhBg.classList.remove("on");ghEl.classList.remove("sel")}},300);
 var _GHstop=GHstop;GHstop=function(){_GHstop.apply(this,arguments);sel.hidden=true;window.__rhSel=false;rhBg.classList.remove("on");ghEl.classList.remove("sel")};
 })();
@@ -11642,6 +11646,31 @@ function songs(){stopAll();if(world!=="room")setWorld("room");setTimeout(functio
 if(typeof setWorld==="function"){var _sw=setWorld;setWorld=function(w2){if(w2==="room"&&window.__chOn){window.__ngOv=null;window.__chOn=false}return _sw.apply(this,arguments)}}
 document.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest("#mNew,#mLoad,#mPrev");if(t){window.__ngOv=null;window.__chOn=false}},true);
 window.chDbg={show:show,unlocked:unlocked,cards:CARDS,launch:launch,dragon:dragon,web:web,dogs:dogs,cats:catsM,attic:attic,songs:songs};
+})();
+</script>
+<script id="esc-js">
+/* Esc — выйти из мини-игры (а не в меню паузы), R — начать мини-игру заново */
+(function(){
+function mini(){try{return cur?cur:(world==="table"||world==="attic")?world:null}catch(e){return null}}
+function rh(){return window.rhState&&rhState()}
+var qT=0;function quit(){var m=mini();if(!m||Date.now()-qT<350)return false;qT=Date.now();
+ if(m==="simon"){var s=rh();if(s&&s.mode!=="select"){startGame("simon");return true}}
+ try{bStop.onclick()}catch(e){try{stopGame()}catch(x){}}return true}
+function restart(){var m=mini();if(m!=="snake"&&m!=="rack"&&m!=="simon")return false;
+ if(m==="simon"){var s=rh();if(!s||s.mode==="select")return false;var i=s.sel;startGame("simon");setTimeout(function(){try{rhDbg.begin(i)}catch(e){}},60);return true}
+ startGame(m);return true}
+/* отличаем Esc от выхода из захвата самой игрой (кнопка меню, шкаф, оверлеи и т.п.) */
+var selfT=0,_ex=Document.prototype.exitPointerLock;Document.prototype.exitPointerLock=function(){selfT=Date.now();return _ex.apply(this,arguments)};
+var lk=false;
+document.addEventListener("pointerlockchange",function(){if(document.pointerLockElement){lk=true;return}var was=lk;lk=false;if(!was)return;
+ if(Date.now()-selfT<400||Date.now()-qT<350||document.hidden||!document.hasFocus())return;
+ if(window.__rhSel||window.closetOpen||(typeof touch!=="undefined"&&touch))return;var m=mini();if(!m)return;
+ /* браузер сам снимает захват мыши по Esc: вместо паузы выходим из игры и продолжаем */
+ if(quit()){var st=document.getElementById("start");if(st)st.hidden=true;entered=true}});
+addEventListener("keydown",function(e){if(window.menuOpen||e.repeat)return;var t=e.target;if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName))return;
+ if(e.code==="Escape"&&mini()){if(quit()){e.preventDefault();e.stopImmediatePropagation()}}
+ else if(e.code==="KeyR"&&mini()){if(restart()){e.preventDefault();e.stopImmediatePropagation()}}},true);
+window.escDbg={mini:mini,quit:quit,restart:restart,fakeLock:function(){lk=true},rawExit:function(){_ex.call(document)}};
 })();
 </script>
 </body>
