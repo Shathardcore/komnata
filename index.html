@@ -5605,6 +5605,14 @@ window.LANG=L;var D={
 "Рисунок за дверью не пускает тех, кто на него смотрит. Пока огонь не горит, войди в него спиной.": [
 "The drawing behind the door won't let in those who look at it. While the fire is unlit, walk into it backwards.",
 "Малюнок за дверима не пускає тих, хто на нього дивиться. Поки вогонь не горить, увійди в нього спиною."
+],
+"Кто-то искал золото в аду.": [
+"Someone was looking for gold in hell.",
+"Хтось шукав золото в пеклі."
+],
+"Кругов тут столько — Габен не пересчитает.": [
+"So many loops here — Gabe couldn't count them.",
+"Кіл тут стільки — Гейб не перелічить."
 ]
 },I=L==="en"?0:1;
 window.i18nPick=function(ru,en,uk,cat){return L==="en"?en:L==="uk"?uk:L==="cat"?(cat||ru):ru};
@@ -8644,7 +8652,7 @@ function selUI(){var vis=GH.on&&st.mode==="select";window.__rhSel=vis;if(vis&&do
  var u=unlPts()+"/"+(window.tapesN||0),i=st.sel,S=SONGS[i],lk=!unl(i),c=lk?null:lbRows(i),s=[i,rmI,u,c&&c.rows?c.rows.length:-1,c&&c.e,bs(i)+bRank(i)].join("|");if(s===sig)return;sig=s;
  sel.style.setProperty("--sc",lk?"#888":S.col[1]);sel.style.setProperty("--sc0",lk?"#222":S.col[0]);
  sel.querySelector(".tp").textContent="Кассет: "+(window.tapesN||0)+" / "+(window.TAPES_TOTAL||8)+" · очки: "+unlPts();
- sLs.innerHTML=ORD.map(function(k,pi){var T=SONGS[k];var L=!unl(k),b=bRank(k);return '<button class="it'+(k===i?" on":"")+(L?" lk":"")+'" data-i="'+k+'"><span class="n">'+(pi+1)+'</span><span class="t"><b>'+(L?"🔒 ???":esc(T.n))+'</b><small>'+(L?lockTxt(k):esc(T.by)+" · "+stars(T.d))+'</small></span><span class="r">'+(b&&!L?b.r:"")+'</span></button>'}).join("");
+ sLs.innerHTML=ORD.map(function(k,pi){var T=SONGS[k];var L=!unl(k),b=bRank(k);return '<button class="it'+(k===i?" on":"")+(L?" lk":"")+'" data-i="'+k+'"><span class="n">'+(pi+1)+'</span><span class="t"><b>'+(L?"🔒 ???":esc(T.n))+'</b><small>'+(L?lockTxt(k):esc(T.by)+" · "+stars(T.d))+'</small></span><span class="r">'+(b&&!L?b:"")+'</span></button>'}).join("");
  sLs.querySelectorAll(".it").forEach(function(b){b.onclick=function(){var k=+b.dataset.i;if(k===st.sel)begin(k);else{st.sel=k;sfx("click");draw()}}});
  var on=sLs.querySelector(".it.on");if(on&&on.scrollIntoView)on.scrollIntoView({block:"nearest"});
  var bv=bs(i),br=bRank(i),bm=best[String(i)],h='<div><h3>'+(lk?"🔒 ???":esc(S.n))+'</h3><div class="by">'+(lk?"Найди золотую кассету, чтобы открыть песню":esc(S.by)+' · <span class="st">'+stars(S.d)+'</span>')+'</div></div>';
@@ -9899,11 +9907,11 @@ var CODE=[2,0,3,0,4],seq=[],ray=new THREE.Raycaster(),C0=new THREE.Vector2(0,0);
 function aimBook(){if(world!=="room"||cur||window.menuOpen)return null;ray.setFromCamera(C0,cam);ray.far=3.2;var h=ray.intersectObjects(books,true);if(!h.length)return null;var o=h[0].object;while(o&&!o.userData.h)o=o.parent;return o}
 /* книги: вместо кодов разработчика — завуалированные подсказки к пасхалкам */
 var HINTS=[
- ["Змеи лучше видят в темноте.","При свете змея растёт. Съешь двадцать — и экран станет дверью.","Рисунок за дверью не пускает тех, кто на него смотрит. Пока огонь не горит, войди в него спиной."],
- ["Самое дальнее место в аду светится зелёным.","Рядом с золотом в аду ступени уходят ещё глубже."],
- ["Огонь можно вернуть тому, кто его бросил.","Стекло над бездной боится только того, кто уже убегал от огня."],
- ["Свет в соборе ищет цель. Зеркала тяжёлые, но их можно унести.","Кость, забытая на крыше, зовёт того, кто летает на нитях.","Покоривший нити пусть посмотрит на крышу по соседству: там ждут крылья с мотором."],
- ["Если долго упираться в угол, стены сдаются.","Когда пёс уснёт, не спеши танцевать.","Кто пройдёт круг трижды, найдёт мягкие стены."]],
+ ["Змеи лучше видят в темноте.","Рисунок за дверью не пускает тех, кто на него смотрит. Пока огонь не горит, войди в него спиной."],
+ ["Кто-то искал золото в аду."],
+ ["Стекло над бездной боится только того, кто уже убегал от огня."],
+ ["Если долго упираться в угол, стены сдаются."],
+ ["Когда пёс уснёт, не спеши танцевать.","Кругов тут столько — Габен не пересчитает."]],
  hp=[0,0,0,0,0],hEl=null,hT=0;
 function showHint(i){var L=HINTS[i],k=hp[i]%L.length;hp[i]++;
  if(!hEl){hEl=document.createElement("div");hEl.id="bookH";document.body.appendChild(hEl);var st=document.createElement("style");st.textContent="#bookH{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);max-width:min(520px,86vw);padding:16px 22px 14px;background:linear-gradient(#f3e6c4,#e4d0a0);color:#3a2a18;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 30px rgba(120,80,30,.25);font:italic 18px/1.4 Georgia,serif;text-align:center;z-index:40;pointer-events:none;opacity:0;transition:opacity .35s}#bookH.on{opacity:1}#bookH small{display:block;margin-top:8px;font:12px system-ui;opacity:.55;font-style:normal}";document.head.appendChild(st)}
@@ -13290,6 +13298,7 @@ function move(){var h=B.s[0];
  /* в воздухе: голова летит 2 клетки за 2 шага, тело ждёт; приземление — обычная клетка */
  if(B.air>0){B.air--;if(B.air>0)return;var L=B.jumpTo;B.ah=null;B.jump=false;
   if(blocked(L.x,L.y)||B.s.slice(0,-1).some(function(s){return s.x===L.x&&s.y===L.y})){hurt("wall");return}
+  var F=B.jumpFrom,ddx=Math.sign(L.x-F.x),ddy=Math.sign(L.y-F.y),nn=Math.max(Math.abs(L.x-F.x),Math.abs(L.y-F.y));for(var k=1;k<nn;k++){B.s.unshift({x:F.x+ddx*k,y:F.y+ddy*k});if(B.grow>0)B.grow--;else B.s.pop()}
   step(L.x,L.y,true);return}
  if(B.q.length){var q=B.q[0];if(!(q.x===-B.dir.x&&q.y===-B.dir.y))B.dir=q;B.q.shift()}var d=B.dir;
  if(B.wantJump){B.wantJump=false;var lx=h.x+d.x*3,ly=h.y+d.y*3;if(!blocked(lx,ly)&&!B.s.slice(0,-2).some(function(s){return s.x===lx&&s.y===ly})){B.air=4;B.airT=0;B.airDur=4*B.fr;B.ah={x:h.x,y:h.y};B.jumpFrom={x:h.x,y:h.y};B.jumpTo={x:lx,y:ly};B.jump=true;B.jumpCd=.5;snd("jump");return}else snd("deny")}
@@ -13343,7 +13352,7 @@ function draw(){var X=tx,h=B.s[0];C=VH/(12+2*(B.zoom||0));HX=Math.ceil(VW/C/2)+1
  /* змея: строго по клеткам */
  var n=B.s.length,blink=B.inv>0&&Math.floor(B.inv*12)%2;if(!blink){for(var i=n-1;i>=(jf?0:1);i--){var sg=B.s[i],k=1-i/Math.max(8,n)*.55;var bc=B.over&&!B.win?"#8a8aa0":"rgba(91,227,168,"+k+")";if(i===n-1&&B.lastTail&&sf<1&&n>1){var tl=B.lastTail,tx2=tl.x+(sg.x-tl.x)*sf,ty2=tl.y+(sg.y-tl.y)*sf,x0=Math.min(tx2,sg.x),y0=Math.min(ty2,sg.y),x1=Math.max(tx2,sg.x)+1,y1=Math.max(ty2,sg.y)+1;X.fillStyle=bc;X.fillRect(Math.round(ox+x0*C)+1,Math.round(oy+y0*C)+1,Math.round((x1-x0)*C)-2,Math.round((y1-y0)*C)-2)}else cell(sg.x,sg.y,1,bc)}
   var lift=jf?Math.sin(jk*Math.PI)*C*.45:0,hs=sx(h.x+1)-sx(h.x),sc=1+(jf?Math.sin(jk*Math.PI)*.35:0),hw=(hs-2)*sc;
-  if(jf){X.fillStyle="rgba(0,0,0,.45)";X.fillRect(Math.round(hcx+hs/2-(hs-4)/2+2),Math.round(hcy+hs/2-(hs-4)/2+3),hs-4,hs-4)}
+  if(jf){var shk=1-Math.sin(jk*Math.PI)*.45;X.fillStyle="rgba(0,0,0,"+(.28*shk)+")";X.beginPath();X.ellipse(hcx+hs/2,hcy+hs/2+2,hs*.42*shk,hs*.26*shk,0,0,7);X.fill()}
   var hx=Math.round(hcx+hs/2-hw/2),hy=Math.round(hcy+hs/2-hw/2-lift);X.fillStyle=B.over&&!B.win?"#8a8aa0":"#5be3a8";X.fillRect(hx,hy,Math.round(hw),Math.round(hw));
   var d=B.dir,e1=Math.max(2,Math.round(hw*.16)),ex2=d.x?(d.x>0?hw*.62:hw*.2):hw*.24,ey2=d.y?(d.y>0?hw*.62:hw*.2):hw*.24;X.fillStyle="#0d0b16";X.fillRect(Math.round(hx+ex2),Math.round(hy+ey2),e1,e1);X.fillRect(Math.round(hx+(d.x?ex2:hw*.62)),Math.round(hy+(d.y?ey2:hw*.62)),e1,e1)}
  B.fx.forEach(function(q){var k2=1-q.t/q.l;X.globalAlpha=k2;X.fillStyle=q.c;var sz=q.big?C*2:3;X.fillRect(Math.round(ox+q.x*C)-sz/2,Math.round(oy+q.y*C)-sz/2,sz,sz)});X.globalAlpha=1;
@@ -13893,6 +13902,57 @@ var _u2=update;update=function(dt){var r=_u2(dt);if(kidOn){if(world!=="room"){ki
  ["brdoor","🖍️","Сквозь рисунок","Выберись из жёлтых комнат и сломай преграду",function(){return !!SV.kid}]].forEach(function(n){if(!A.some(function(a){return a[0]===n[0]}))A.push(n)});
  try{if(window.__achSecret)window.__achSecret=new RegExp(window.__achSecret.source.replace(/\)\$$/,"|backrooms|brdoor)$"))}catch(e){}})();
 window.brDbg={enter:enter,leave:leave,st:function(){return{P:P,door:door,eye:eyeS,kidOn:kidOn,hits:hits,spots:spots}},kid:kidEnter,trigger:trigger,toDoor:function(){var D=doorG.position;P.x=D.x+Math.sin(doorG.rotation.y)*1.0;P.z=D.z+Math.cos(doorG.rotation.y)*1.0;P.yaw=doorG.rotation.y},eyeNow:function(){eyeS.t=99;eyeS.next=0}};
+})();
+</script>
+<script id="ghs-js">
+/* Выстрел гаста 2.0: заряд с телеграфом, настоящий огненный шар со шлейфом, попадание отбрасывает.
+   Отбить можно только точным ударом (E / ЛКМ) в последний момент, промах — короткая перезарядка. */
+(function(){if(typeof ghast==="undefined"||typeof netherG==="undefined")return;
+var V=THREE.Vector3,balls=[],parts=[],chg=null,nextT=6,swingCd=0,tmp=new V(),chest=new V();
+function glowTex(c0,c1){var c=document.createElement("canvas");c.width=c.height=64;var x=c.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,c0);g.addColorStop(.35,c1);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
+var TG=glowTex("rgba(255,250,210,1)","rgba(255,120,20,.7)"),TS=glowTex("rgba(255,200,120,.9)","rgba(255,80,10,.45)"),TK=glowTex("rgba(60,40,40,.6)","rgba(30,20,20,.3)");
+function spr(t,s,add){var m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));m.scale.setScalar(s);return m}
+var hitEl=document.createElement("div");hitEl.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:30;opacity:0;transition:opacity .5s;background:radial-gradient(circle,rgba(255,120,0,0) 35%,rgba(255,60,0,.55))";document.body.appendChild(hitEl);
+function mouth(){tmp.set(px,py+1.15,pz).sub(ghast.position).normalize();return ghast.position.clone().addScaledVector(tmp,2.2)}
+function makeBall(){var g=new THREE.Group(),core=new THREE.Mesh(new THREE.SphereGeometry(.32,14,10),new THREE.MeshBasicMaterial({color:0xfff0b0})),shell=new THREE.Mesh(new THREE.IcosahedronGeometry(.62,1),new THREE.MeshBasicMaterial({color:0xff5a10,transparent:true,opacity:.75,wireframe:false}));
+ shell.material.depthWrite=false;core.material.toneMapped=false;shell.material.toneMapped=false;g.add(core);g.add(shell);var gl=spr(TG,2.6,true);g.add(gl);g.userData={core:core,shell:shell,gl:gl};netherG.add(g);return g}
+function burst(p,n,big){for(var i=0;i<n;i++){var s=spr(i%3?TS:TK,(big?.9:.5)+Math.random()*.5,i%3!==0);s.position.copy(p);netherG.add(s);parts.push({s:s,v:new V(Math.random()-.5,Math.random()*.8-.1,Math.random()-.5).multiplyScalar(big?9:5),t:0,l:.45+Math.random()*.5,s0:s.scale.x})}}
+function trail(b){var s=spr(Math.random()<.25?TK:TS,.55+Math.random()*.35,true);s.position.copy(b.g.position).add(new V((Math.random()-.5)*.25,(Math.random()-.5)*.25,(Math.random()-.5)*.25));netherG.add(s);parts.push({s:s,v:new V(0,.6,0),t:0,l:.35+Math.random()*.25,s0:s.scale.x})}
+function kill(b){netherG.remove(b.g);balls.splice(balls.indexOf(b),1)}
+function clearAll(){balls.slice().forEach(kill);parts.forEach(function(p){netherG.remove(p.s)});parts.length=0;if(chg){ghast.remove(chg.s);chg=null}}
+function canShoot(){return world==="nether"&&!easterEggDone&&!ghastTrialStarted&&!busy&&!cur&&!window.menuOpen&&!window.brOn&&ghast.visible!==false&&ghast.position.distanceTo(chest)<45}
+function hitPlayer(b){var d=b.v.clone().setY(0).normalize();burst(b.g.position,22,true);kill(b);try{sfx("boom")}catch(e){}shake=Math.max(shake||0,.7);
+ for(var k=0;k<10;k++){var nx=px+d.x*.2,nz=pz+d.z*.2;if(typeof blocked==="function"&&blocked(nx,nz))break;px=nx;pz=nz}
+ hitEl.style.transition="none";hitEl.style.opacity=1;requestAnimationFrame(function(){hitEl.style.transition="opacity .9s";hitEl.style.opacity=0})}
+function inWindow(b){if(b.back)return false;var d=b.g.position.distanceTo(chest);if(d>2.7)return false;tmp.copy(b.g.position).sub(cam.position).normalize();var f=new V();cam.getWorldDirection(f);return f.dot(tmp)>.35}
+function swing(){if(world!=="nether"||swingCd>0)return false;var b=balls.filter(inWindow)[0];
+ if(!b){if(balls.length){swingCd=.7;try{osc("sawtooth",220,90,.12,.04)}catch(e){}return true}return false}
+ b.back=true;b.v=ghast.position.clone().sub(b.g.position).normalize().multiplyScalar(26);b.g.userData.shell.material.color.setHex(0xfff4c0);b.g.userData.core.material.color.setHex(0xffffff);
+ shake=Math.max(shake||0,.35);try{sfx("boom");osc("square",900,1600,.12,.05)}catch(e){}burst(b.g.position,10,false);return true}
+window.__ghsSwing=swing;
+var _in=interact;interact=function(){if(world==="nether"&&!easterEggDone&&!ghastTrialStarted&&balls.length&&swing())return;return _in.apply(this,arguments)};
+addEventListener("mousedown",function(e){if(e.button===0&&world==="nether"&&document.pointerLockElement&&balls.length&&!easterEggDone&&!ghastTrialStarted)swing()});
+var _up=update;update=function(dt){var r=_up(dt);try{tick(Math.min(dt,.05))}catch(e){console.warn(e)}return r};
+var _sw=setWorld;setWorld=function(w,sp){clearAll();return _sw.apply(this,arguments)};
+function tick(dt){if(typeof fbT!=="undefined")fbT=99;if(typeof fbs!=="undefined"&&fbs.length){fbs.forEach(function(f){netherG.remove(f)});fbs.length=0}
+ if(world!=="nether"){if(balls.length||parts.length||chg)clearAll();return}
+ chest.set(px,py+1.15,pz);if(swingCd>0)swingCd-=dt;var t=performance.now()/1000;
+ /* заряд */
+ if(!chg&&!balls.length&&canShoot()){nextT-=dt;if(nextT<=0){var s=spr(TG,.2,true);ghast.add(s);s.position.set(0,-.3,1.6);chg={s:s,t:0};try{sfx("ghast")}catch(e){}}}
+ if(chg){chg.t+=dt;var k=chg.t/1.1;chg.s.scale.setScalar(.3+k*3.2+.3*Math.sin(t*40));if(!canShoot()){ghast.remove(chg.s);chg=null}else if(k>=1){ghast.remove(chg.s);chg=null;nextT=8+Math.random()*5;
+  var g=makeBall(),p=mouth();g.position.copy(p);var lead=chest.clone();var v=lead.sub(p).normalize().multiplyScalar(14);balls.push({g:g,v:v,t:0,back:false});try{osc("sawtooth",160,60,.35,.06)}catch(e){}}}
+ /* шары */
+ for(var i=balls.length-1;i>=0;i--){var b=balls[i];b.t+=dt;
+  if(!b.back&&b.t<2.2){var want=chest.clone().sub(b.g.position).normalize().multiplyScalar(b.v.length());b.v.lerp(want,Math.min(1,dt*.9))}
+  b.g.position.addScaledVector(b.v,dt);b.g.userData.shell.rotation.x+=dt*7;b.g.userData.shell.rotation.y+=dt*5;
+  var win=inWindow(b);b.g.userData.gl.scale.setScalar((win?3.4:2.6)+.35*Math.sin(t*30));b.g.userData.shell.material.color.setHex(b.back?0xfff4c0:win?0xffd040:0xff5a10);
+  if(Math.random()<dt*45)trail(b);
+  if(b.back){if(b.g.position.distanceTo(ghast.position)<2.2){burst(b.g.position,30,true);kill(b);shake=Math.max(shake||0,.5);try{sfx("ghast");sfx("boom")}catch(e){}
+    if(typeof deflectGhastShot==="function"){var o=new THREE.Object3D();netherG.add(o);deflectGhastShot(o)}}continue}
+  if(b.g.position.distanceTo(chest)<.85){hitPlayer(b);continue}
+  var gy=typeof gh==="function"?gh(b.g.position.x,b.g.position.z):0;if(b.t>6||b.g.position.y<Math.max(gy,-1)+.1){burst(b.g.position,14,false);try{sfx("boom")}catch(e){}kill(b)}}
+ for(i=parts.length-1;i>=0;i--){var q=parts[i];q.t+=dt;var u=q.t/q.l;if(u>=1){netherG.remove(q.s);parts.splice(i,1);continue}q.s.position.addScaledVector(q.v,dt);q.v.multiplyScalar(1-dt*2);q.s.material.opacity=1-u;q.s.scale.setScalar(q.s0*(1+u*.8))}}
+window.ghsDbg={balls:balls,shoot:function(){nextT=0},st:function(){return{n:balls.length,chg:!!chg,next:nextT}},win:function(){return balls.some(inWindow)}};
 })();
 </script>
 </body>
