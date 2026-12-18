@@ -5617,6 +5617,50 @@ window.LANG=L;var D={
 "откроются, когда найдёшь": [
 "unlock once you find them",
 "відкриються, коли знайдеш"
+],
+"Собор": [
+"Cathedral",
+"Собор"
+],
+"Витражи, зеркала и луч света.": [
+"Stained glass, mirrors and a beam of light.",
+"Вітражі, дзеркала і промінь світла."
+],
+"Вагонетка уходит под ад.": [
+"The mine cart goes beneath hell.",
+"Вагонетка йде під пекло."
+],
+"Коридор, котики и бесконечные волны.": [
+"A corridor, kitties and endless waves.",
+"Коридор, котики і нескінченні хвилі."
+],
+"Пять минут, чтобы выжить.": [
+"Five minutes to survive.",
+"П'ять хвилин, щоб вижити."
+],
+"За воротами монитора.": [
+"Beyond the monitor's gate.",
+"За брамою монітора."
+],
+"Бэкрумс": [
+"Backrooms",
+"Бекрумс"
+],
+"Жёлтые стены и чей-то взгляд.": [
+"Yellow walls and someone's gaze.",
+"Жовті стіни і чийсь погляд."
+],
+"Рисунок за дверью": [
+"The drawing behind the door",
+"Малюнок за дверима"
+],
+"Мир, нарисованный мелками.": [
+"A world drawn in crayons.",
+"Світ, намальований крейдою."
+],
+"Не смотри, как дети рисуют.": [
+"Don't watch how children draw.",
+"Не дивись, як діти малюють."
 ]
 },I=L==="en"?0:1;
 window.i18nPick=function(ru,en,uk,cat){return L==="en"?en:L==="uk"?uk:L==="cat"?(cat||ru):ru};
@@ -6321,7 +6365,7 @@ hasScrap=false;hasHammer=true;invUpdate();sfx("boom");sfx("fix");toast("Моло
 function deflectGhastShot(f){var i=fbs.indexOf(f);if(i>=0)fbs.splice(i,1);netherG.remove(f);if(ghastTrialStarted||easterEggDone)return;ghastTrialStarted=true;flightMode="ghast";ghastEscapeDone=false;sfx("boom");toast("Выстрел отражён · погоня началась",3200);setTimeout(function(){if(world==="nether"&&flightMode==="ghast")transition("flight")},1500)}
 function nearCrack(){return Math.hypot(px+1.3,pz-2.82)<.58}
 function worldPrompt(){if(world==="island"){if(endOn)return "";if(Math.hypot(px-2.2,pz+1.2)<3.2)return "E · Поговорить";return (hasOrange&&Math.hypot(px,pz)>9.8)?"E · Бросить апельсин":""}
-if(world==="room"){if(catAim()>=0)return "E · Кот";if(windowBroken&&Math.abs(px-1.4)<1.1&&pz<-1.5)return py>.4?"Пробел · Прыгнуть":"Пробел · Запрыгнуть";if(nearCrack())return hasHammer?"E · Ударить":"E · Трещина";return ""}
+if(world==="room"){if(catAim()>=0)return "E · Кот";if(nearCrack())return hasHammer?"E · Ударить":"E · Трещина";return ""}
 if(world==="table"&&cur==="shell")return shell.st==="idle"?"E · Раунд":(shell.st==="pick"?"1 · 2 · 3":"");
 if(world==="attic"&&cur==="bj")return bj.st==="play"?"E · Взять · F · Стоп":"E · Раздать";
 if(world==="nether"){var shot=(!ghastTrialStarted&&!easterEggDone)?nearestFireball(3.8):null;if(shot)return "E · Отбить";if(Math.hypot(px-anvilPos.x,pz-anvilPos.z)<2.6)return "E · Наковальня";return ""}
@@ -8314,12 +8358,12 @@ var lampGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:cvs(64,64,function(x
 var deco=new THREE.Group();roomG.add(deco);
 var bulbG=new THREE.SphereGeometry(.035,8,6),bulbCols=[0xffc46b,0xff8fd0,0x7fe0ff,0xb9ff8a],bulbs=[];
 function garland(x0,z0,x1,z1,n,sag){for(var i=0;i<=n;i++){var t=i/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,y=3.42-Math.sin(t*Math.PI)*sag-Math.abs(Math.sin(t*Math.PI*3))*.08;var c=bulbCols[i%4],m=new THREE.Mesh(bulbG,new THREE.MeshBasicMaterial({color:c}));m.position.set(x,y,z);m.userData.c=new THREE.Color(c);m.userData.ph=i*.7;deco.add(m);bulbs.push(m)}}
-garland(-3.9,-2.9,3.9,-2.9,34,.22);garland(-3.9,-2.9,-3.9,2.9,26,.2);garland(-3.9,2.9,3.6,2.9,32,.22);
+garland(-3.9,-2.9,3.9,-2.9,34,.04);garland(-3.9,-2.9,-3.9,2.9,26,.2);garland(-3.9,2.9,3.6,2.9,32,.22);
 var neonC=document.createElement("canvas");neonC.width=1024;neonC.height=160;(function(){var x=neonC.getContext("2d");x.font="bold 112px 'Bricolage Grotesque',system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.shadowColor="#ff5ad1";x.shadowBlur=24;x.fillStyle="#ffd6f4";x.fillText("JEZUSROOMSON",512,84);x.shadowBlur=8;x.fillText("JEZUSROOMSON",512,84)})();
 var neon=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(neonC),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));neon.position.set(-3.95,2.6,.1);neon.rotation.y=Math.PI/2;deco.add(neon);
 var neonL=new THREE.PointLight(0xff5ad1,.45,3.2);neonL.position.set(-3.6,2.6,.1);deco.add(neonL);
-var curtM=M(0x5a2a5e,{roughness:.95});[[.32],[2.48]].forEach(function(a){for(var k=0;k<5;k++){var f=new THREE.Mesh(new THREE.BoxGeometry(.11,2.5,.07),curtM);f.position.set(a[0]-.2+k*.1,1.95,-2.86+(k%2)*.05);f.castShadow=true;deco.add(f)}});
-var rod=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,2.7,8),M(0xb89a5a,{metalness:.7,roughness:.35}));rod.rotation.z=Math.PI/2;rod.position.set(1.4,3.22,-2.84);deco.add(rod);
+var curtM=M(0x5a2a5e,{roughness:.95});[[.32],[2.48]].forEach(function(a){for(var k=0;k<5;k++){var f=new THREE.Mesh(new THREE.BoxGeometry(.11,2.4,.07),curtM);f.position.set(a[0]-.2+k*.1,1.93,-2.86+(k%2)*.05);f.castShadow=true;deco.add(f)}});
+var rod=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,2.7,8),M(0xb89a5a,{metalness:.7,roughness:.35}));rod.rotation.z=Math.PI/2;rod.position.set(1.4,3.2,-2.84);deco.add(rod);var ringG=new THREE.TorusGeometry(.028,.007,6,12),ringM=M(0xb89a5a,{metalness:.7,roughness:.35});[.32,2.48].forEach(function(a){for(var k=0;k<5;k++){var rg=new THREE.Mesh(ringG,ringM);rg.rotation.y=Math.PI/2;rg.position.set(a-.2+k*.1,3.17,-2.84);deco.add(rg)}});
 function poster(draw,w,h,x,y,z,ry){var c=document.createElement("canvas");c.width=256;c.height=Math.round(256*h/w);draw(c.getContext("2d"),c.width,c.height);var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),M(0xffffff,{map:new THREE.CanvasTexture(c),roughness:.7}));m.position.set(x,y,z);m.rotation.y=ry;deco.add(m);var fr=new THREE.Mesh(new THREE.BoxGeometry(w+.06,h+.06,.02),M(0x1b1729));fr.position.copy(m.position);fr.rotation.y=ry;fr.translateZ(-.012);deco.add(fr)}
 poster(function(x,w,h){var g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#1b1050");g.addColorStop(.6,"#d9467a");g.addColorStop(1,"#ffb36b");x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle="#ffe7a8";x.beginPath();x.arc(w/2,h*.62,56,0,7);x.fill();x.fillStyle="#1b1050";for(var i=0;i<6;i++)x.fillRect(0,h*.62+i*9,w,3+i);x.fillStyle="#2a1440";x.beginPath();x.moveTo(0,h);x.lineTo(w*.3,h*.72);x.lineTo(w*.55,h*.82);x.lineTo(w*.8,h*.68);x.lineTo(w,h*.78);x.lineTo(w,h);x.fill();x.fillStyle="#fff";x.font="bold 22px sans-serif";x.textAlign="center";x.fillText("NIGHT DRIVE",w/2,40)},.62,.84,3.97,2.0,-.3,-Math.PI/2);
 poster(function(x,w,h){x.fillStyle="#10202a";x.fillRect(0,0,w,h);x.strokeStyle="#5be3a8";x.lineWidth=3;for(var i=0;i<9;i++){x.beginPath();x.arc(w/2,h/2,12+i*14,0,7);x.stroke()}x.fillStyle="#5be3a8";x.font="bold 26px monospace";x.textAlign="center";x.fillText("NETHER.EXE",w/2,h-24)},.62,.8,-1.22,2.3,2.965,Math.PI);
@@ -9911,15 +9955,15 @@ var CODE=[2,0,3,0,4],seq=[],ray=new THREE.Raycaster(),C0=new THREE.Vector2(0,0);
 function aimBook(){if(world!=="room"||cur||window.menuOpen)return null;ray.setFromCamera(C0,cam);ray.far=3.2;var h=ray.intersectObjects(books,true);if(!h.length)return null;var o=h[0].object;while(o&&!o.userData.h)o=o.parent;return o}
 /* книги: вместо кодов разработчика — завуалированные подсказки к пасхалкам */
 var HINTS=[
- ["Змеи лучше видят в темноте.","Рисунок за дверью не пускает тех, кто на него смотрит. Пока огонь не горит, войди в него спиной."],
+ ["Змеи лучше видят в темноте."],
  ["Кто-то искал золото в аду."],
  ["Стекло над бездной боится только того, кто уже убегал от огня."],
- ["Если долго упираться в угол, стены сдаются."],
- ["Когда пёс уснёт, не спеши танцевать.","Кругов тут столько — Габен не пересчитает."]],
+ ["Не смотри, как дети рисуют."],
+ ["Кругов тут столько — Габен не пересчитает."]],
  hp=[0,0,0,0,0],hEl=null,hT=0;
 function showHint(i){var L=HINTS[i],k=hp[i]%L.length;hp[i]++;
  if(!hEl){hEl=document.createElement("div");hEl.id="bookH";document.body.appendChild(hEl);var st=document.createElement("style");st.textContent="#bookH{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);max-width:min(520px,86vw);padding:16px 22px 14px;background:linear-gradient(#f3e6c4,#e4d0a0);color:#3a2a18;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 30px rgba(120,80,30,.25);font:italic 18px/1.4 Georgia,serif;text-align:center;z-index:40;pointer-events:none;opacity:0;transition:opacity .35s}#bookH.on{opacity:1}#bookH small{display:block;margin-top:8px;font:12px system-ui;opacity:.55;font-style:normal}";document.head.appendChild(st)}
- hEl.innerHTML="";var t=document.createElement("div");t.textContent="«"+L[k]+"»";var sm=document.createElement("small");sm.textContent=(k+1)+" / "+L.length;hEl.appendChild(t);hEl.appendChild(sm);hEl.classList.add("on");clearTimeout(hT);hT=setTimeout(function(){hEl.classList.remove("on")},6500)}
+ hEl.innerHTML="";var t=document.createElement("div");t.textContent="«"+L[k]+"»";var sm=document.createElement("small");hEl.appendChild(t);hEl.classList.add("on");clearTimeout(hT);hT=setTimeout(function(){hEl.classList.remove("on")},6500)}
 function pressBook(b){b.userData.pull=1;try{osc("triangle",300+b.userData.i*90,200+b.userData.i*90,.09,.06)}catch(e){}try{sfx("click")}catch(e){}showHint(b.userData.i)}
 window.bookHints=HINTS;
 function codeCity(){if(world!=="city")setWorld("city")}
@@ -13586,15 +13630,15 @@ var _fs=flightStep;flightStep=function(dt){_fs.apply(this,arguments);var on=flyi
  var sp=on?(flSpd-18)/12:0;/* -0.67 (тормоз) … 1 (разгон) */
  var boost=on&&keys.Space,brake=on&&(keys.ShiftLeft||keys.ShiftRight);
  if(boost&&!boostWas){try{sfx("whoosh")}catch(e){}kick=Math.max(kick,.5)}boostWas=boost;
- if(typeof rIdx!=="undefined"){if(rIdx>lastR&&on){kick=1;shk=.35}lastR=rIdx}
- ext+=((sp>0?sp*9:sp*4)-ext)*Math.min(1,dt*(sp>0?1.8:3));lift+=((sp>0?sp*1.2:-sp*.8)-lift)*Math.min(1,dt*2);
+ if(typeof rIdx!=="undefined"){if(rIdx>lastR&&on){kick=Math.max(kick,.35);shk=Math.max(shk,.08)}lastR=rIdx}
+ ext+=((sp>0?sp*9:sp*4)-ext)*Math.min(1,dt*(sp>ext/9?1:3));lift+=((sp>0?sp*1.2:-sp*.8)-lift)*Math.min(1,dt*2);
  rollC+=((on?flRoll:0)-rollC)*Math.min(1,dt*4);kick=Math.max(0,kick-dt*1.6);shk=Math.max(0,shk-dt*1.2);
  if(!on){wind.style.opacity=0;return}
  /* камера: отъезжает назад при разгоне, подъезжает при торможении, кренится в повороте, дрожит на скорости */
  fw.set(-Math.sin(flYaw),0,-Math.cos(flYaw));cam.position.addScaledVector(fw,-ext);cam.position.y+=lift;
  var tr=Math.max(0,sp)*.06+shk*.25;if(tr>0){cam.position.x+=(Math.random()-.5)*tr;cam.position.y+=(Math.random()-.5)*tr;cam.position.z+=(Math.random()-.5)*tr}
  cam.lookAt(flCamL);cam.rotateZ(-rollC*.32);
- fovT=70+(flSpd-18)*1.15+kick*7;
+ fovT=70+(flSpd-18)*1.15+kick*5;
  wind.style.opacity=String(Math.max(0,Math.min(.32,(sp-.15)*.45+kick*.15)))};
 /* крылья: машут чаще в разгоне и наборе высоты, раскинуты в планировании и пике */
 var _ex=extras;extras=function(dt){_ex.apply(this,arguments);if(!flying())return;
@@ -13962,6 +14006,46 @@ function tick(dt){if(typeof fbT!=="undefined")fbT=99;if(typeof fbs!=="undefined"
  for(i=parts.length-1;i>=0;i--){var q=parts[i];q.t+=dt;var u=q.t/q.l;if(u>=1){netherG.remove(q.s);parts.splice(i,1);continue}q.s.position.addScaledVector(q.v,dt);q.v.multiplyScalar(1-dt*2);q.s.material.opacity=1-u;q.s.scale.setScalar(q.s0*(1+u*.8))}}
 window.ghsDbg={balls:balls,shoot:function(){nextT=0},st:function(){return{n:balls.length,chg:!!chg,next:nextT}},win:function(){return balls.some(inWindow)}};
 })();
+</script>
+<script id="lv2-js">
+/* выбор уровней: новые локации (закрыты, пока игрок их не нашёл) */
+(function(){var $=function(i){return document.getElementById(i)},lv=$("lv");if(!lv)return;
+function J(k){try{return JSON.parse(localStorage.getItem(k)||"null")||{}}catch(e){return{}}}
+function N(k){return +localStorage.getItem(k)||0}
+function vis(el){return el&&!el.hidden&&getComputedStyle(el).display!=="none"}
+function code(k){try{if(window.r7Dbg&&r7Dbg.codes[k])r7Dbg.codes[k]()}catch(e){}}
+function stopAll(){try{if(typeof cur!=="undefined"&&cur&&typeof stopGame==="function")stopGame()}catch(e){}}
+function launch(fn){var c=$("mCont"),l=$("mLoad");if(vis(c))c.click();else if(vis(l))l.click();else if(lv.children[0])lv.children[0].click();
+ try{window.srunTaint&&srunTaint()}catch(e){}setTimeout(function(){try{fn()}catch(e){console.warn(e)}},600)}
+function room(f){stopAll();if(world!=="room")setWorld("room");setTimeout(f,400)}
+var L=[
+ ["⛪","Собор","Витражи, зеркала и луч света.",function(){return !!(localStorage.getItem("room_church")||localStorage.getItem("room_web"))},function(){stopAll();code("55555")}],
+ ["⛏️","Глубинный тир","Вагонетка уходит под ад.",function(){return N("room_mine_best")>0},function(){stopAll();code("22222")}],
+ ["🐱","Которидор","Коридор, котики и бесконечные волны.",function(){return N("room_korr_best")>0},function(){stopAll();if(window.catRunStart)catRunStart(function(){})}],
+ ["🦈","Желудок мегалодона","Пять минут, чтобы выжить.",function(){return N("room_vs_best")>0},function(){stopAll();code("31415")}],
+ ["🟩","Большая змейка","За воротами монитора.",function(){return !!J("room_bsn").gate},function(){room(function(){px=-2.75;pz=.1;yaw=Math.PI/2;pitch=-.12;startGame("bsnake")})}],
+ ["🐍","Змеиный край","Змеи лучше видят в темноте.",function(){return !!J("room_snk2").u},function(){stopAll();if(window.snkStart)snkStart()}],
+ ["🟨","Бэкрумс","Жёлтые стены и чей-то взгляд.",function(){return (J("room_br").n||0)>0},function(){room(function(){if(window.brDbg)brDbg.enter()})}],
+ ["🖍️","Рисунок за дверью","Мир, нарисованный мелками.",function(){var b=J("room_br");return !!(b.kid||b.door)},function(){room(function(){if(window.brDbg)brDbg.kid()})}]];
+var base=lv.children.length,cards=[];
+L.forEach(function(l,i){var b=document.createElement("button");b.className="lc lv2";b.onclick=function(){if(!l[3]())return;launch(l[4])};lv.appendChild(b);cards.push(b)});
+function upd(){cards.forEach(function(b,i){var l=L[i],ok=false;try{ok=l[3]()}catch(e){}var n=base+i+1;b.disabled=!ok;b.classList.toggle("lk",!ok);
+ b.innerHTML=ok?'<div class="ic">'+l[0]+'</div><div class="t">'+n+'. '+l[1]+'</div><div class="d">'+l[2]+'</div>':'<div class="ic">🔒</div><div class="t">'+n+'. ???</div><div class="d">&nbsp;</div>'})}
+upd();var mb=$("mLv");if(mb)mb.addEventListener("click",function(){setTimeout(upd,0)});
+var st=$("start");if(st)new MutationObserver(function(){if(!st.hidden)upd()}).observe(st,{attributes:true,attributeFilter:["hidden"]});
+var css=document.createElement("style");css.textContent="#lvw{width:min(1100px,94vw)!important;margin:0 auto}#lv{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important;gap:10px!important;max-height:62vh;overflow:auto;padding:4px;width:100%!important;box-sizing:border-box}#lv .lc{min-width:0!important;width:auto!important}";document.head.appendChild(css);
+window.lv2Dbg={upd:upd,cards:cards,L:L};
+})();
+</script>
+<script id="winfix-js">
+/* разбитое окно: обломки рамы остаются в проёме и не торчат через шторы */
+(function(){if(typeof frTop==="undefined")return;
+function fix(){try{frTop.rotation.z=0;frTop.scale.x=.62;frTop.position.set(1.4+1.9*(1-.62)/2,2.98,-2.97);
+ frL.rotation.z=.06;frL.scale.y=.55;frL.position.set(.58,1.7+1.4*.55/2,-2.97);
+ frR.rotation.z=-.07;frR.scale.y=.7;frR.position.set(2.22,1.7+1.4*.7/2,-2.97);
+ frSill.rotation.z=-.03;frSill.scale.x=.9}catch(e){}}
+setInterval(function(){if(typeof windowBroken!=="undefined"&&!windowBroken)return;if(frTop.rotation.z!==0||frTop.scale.x!==.62)fix()},300);
+window.winFix=fix})();
 </script>
 </body>
 </html>
