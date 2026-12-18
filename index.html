@@ -5409,6 +5409,118 @@ window.LANG=L;var D={
 "Играй глубокой ночью, между двумя и пятью": [
 "Play deep at night, between two and five",
 "Грай глибокої ночі, між другою і п'ятою"
+],
+"до цели": [
+"to target",
+"до цілі"
+],
+"развернись": [
+"turn around",
+"розвернись"
+],
+"сек": [
+"sec",
+"сек"
+],
+"до гаста": [
+"to ghast",
+"до гаста"
+],
+"отрыв": [
+"lead",
+"відрив"
+],
+"выше": [
+"higher",
+"вище"
+],
+"ниже": [
+"lower",
+"нижче"
+],
+"повернуть": [
+"turn",
+"повернути"
+],
+"заново": [
+"restart",
+"заново"
+],
+"прыжок": [
+"jump",
+"стрибок"
+],
+"ноты": [
+"notes",
+"ноти"
+],
+"перезапустить блок под прицелом": [
+"reboot the unit you aim at",
+"перезапустити блок під прицілом"
+],
+"взять": [
+"hit",
+"взяти"
+],
+"хватит": [
+"stand",
+"досить"
+],
+"раунд": [
+"round",
+"раунд"
+],
+"выбрать": [
+"pick",
+"вибрати"
+],
+"выбери": [
+"pick",
+"вибери"
+],
+"поворот": [
+"turn",
+"поворот"
+],
+"разгон": [
+"boost",
+"розгін"
+],
+"тормоз": [
+"brake",
+"гальмо"
+],
+"меню": [
+"menu",
+"меню"
+],
+"встать из-за стола": [
+"leave the table",
+"встати з-за столу"
+],
+"идти": [
+"walk",
+"йти"
+],
+"бег": [
+"run",
+"біг"
+],
+"подкат": [
+"slide",
+"підкат"
+],
+"эмоции": [
+"emotes",
+"емоції"
+],
+"фото": [
+"photo",
+"фото"
+],
+"паутина (держать)": [
+"web (hold)",
+"павутина (тримати)"
 ]
 },I=L==="en"?0:1;
 window.i18nPick=function(ru,en,uk,cat){return L==="en"?en:L==="uk"?uk:L==="cat"?(cat||ru):ru};
@@ -6557,7 +6669,7 @@ extras(dt);
 var txt="";
 if(cur){if(over)txt="E · Заново";else if(cur==="rack")txt="E · Перезапуск";else if(cur==="shell"||cur==="bj")txt=worldPrompt()}
 else{if(world==="room"&&nearCrack())txt=worldPrompt();else{var t=nearest();if(t)txt="E · "+lbl(t);else txt=worldPrompt()}}
-if(txt!==lastTxt){lastTxt=txt;promptEl.innerHTML=txt.replace(/^(\S+) · (.*)$/,"<kbd>$1</kbd>$2").replace(/ · (\S) · /,"&nbsp;&nbsp;<kbd>$1</kbd>");promptEl.hidden=!txt}
+if(txt!==lastTxt){lastTxt=txt;promptEl.innerHTML=window.fmtPrompt?fmtPrompt(txt):txt.replace(/^(\S+) · (.*)$/,"<kbd>$1</kbd>$2").replace(/ · (\S) · /,"&nbsp;&nbsp;<kbd>$1</kbd>");promptEl.hidden=!txt}
 }
 
 /* ===== ЭПИЛОГ: комната в паутине -> остров ===== */
@@ -13362,6 +13474,96 @@ var _ex=extras;extras=function(dt){_ex.apply(this,arguments);if(!flying())return
  var a=Math.sin(ph)*amp+(dive>.35?-.25:0);dwL.rotation.z=a;dwR.rotation.z=-a;
  /* стреловидность: в пике крылья прижаты назад */ dwL.rotation.y=dive*.5;dwR.rotation.y=-dive*.5};
 window.feelDbg={st:function(){return{ext:ext,lift:lift,roll:rollC,kick:kick,wind:wind.style.opacity}}};
+})();
+</script>
+<script id="hud2-js">
+/* ===== Новый HUD: верхняя строка → карточки с иконками/цифрами/полосками; подсказки клавиш — клавиши-кнопки; панель управления по контексту ===== */
+(function(){
+var css=document.createElement("style");css.textContent=[
+'.hud.h2{display:flex;gap:8px;align-items:stretch;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;max-width:min(94vw,860px)!important;overflow:visible!important;flex-wrap:wrap;justify-content:center}',
+'.hud.h2:empty{display:none}',
+'.hc{display:flex;align-items:center;gap:9px;padding:7px 14px 7px 10px;border-radius:16px;background:linear-gradient(160deg,rgba(43,37,63,.92),rgba(20,18,32,.9));border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 26px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:700 15px "Bricolage Grotesque",system-ui,sans-serif;color:#f2eefc}.hud.h2.pop .hc{animation:hcIn .25s ease both}',
+'@keyframes hcIn{from{opacity:0;transform:translateY(-6px) scale(.96)}}',
+'.hc .ic{font-size:20px;line-height:1;width:24px;text-align:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}',
+'.hc .v{font-size:22px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums;line-height:1}',
+'.hc .l{font-size:11px;font-weight:700;opacity:.62;text-transform:uppercase;letter-spacing:.08em;line-height:1.1}',
+'.hc .col{display:grid;gap:3px}',
+'.hc{position:relative;overflow:hidden}.hc .bar{position:absolute;left:12px;right:12px;bottom:5px;height:4px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}.hc .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#69e7bc,#a8f5d6);transition:width .3s}',
+'.hc.nav .arr{font-size:26px;line-height:1;color:#ffd24a;display:inline-block;transition:transform .2s;text-shadow:0 0 12px rgba(255,210,74,.5)}',
+'.hc.turn .arr{color:#ff8a5a;animation:hcSpin 1.2s linear infinite}@keyframes hcSpin{to{transform:rotate(360deg)}}',
+'.hc.alt .v{font-size:16px}.hc.alt.up .ic{color:#7fd0ff}.hc.alt.dn .ic{color:#ffb27a}',
+'.hc.tm.warn{border-color:rgba(255,120,120,.6);box-shadow:0 0 0 3px rgba(255,90,90,.18),0 8px 26px rgba(0,0,0,.35)}.hc.tm.warn .v{color:#ff8a8a;animation:hcPulse .5s ease-in-out infinite alternate}@keyframes hcPulse{to{transform:scale(1.12)}}',
+'.hc.danger .v{color:#ffb04a}.hc.danger.close{border-color:rgba(255,90,90,.7)}.hc.danger.close .v{color:#ff6a6a}',
+'.hc.txt{font-size:15px;padding:8px 16px}',
+/* подсказка действия у предмета */
+'.prompt.p2{gap:10px!important;padding:8px 16px 8px 8px!important;font-size:15px!important;border-radius:16px!important;background:linear-gradient(160deg,rgba(43,37,63,.94),rgba(20,18,32,.92))!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 0 4px rgba(105,231,188,.08)!important;animation:hcIn .2s ease both}',
+'.prompt.p2 .pk{display:flex;align-items:center;gap:8px}.prompt.p2 .pk+.pk{margin-left:8px;padding-left:12px;border-left:1px solid rgba(255,255,255,.14)}',
+'kbd.k2,.prompt.p2 kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;box-sizing:border-box;border-radius:9px;background:linear-gradient(#fbfaff,#dcd8e8);color:#1d1a2a;font:800 14px "Bricolage Grotesque",system-ui,sans-serif;border:0;box-shadow:0 3px 0 #8f89a6,0 5px 10px rgba(0,0,0,.35);margin:0!important;text-transform:none}',
+'.prompt.p2 kbd{background:linear-gradient(#7ff0c4,#4fd3a2);color:#0f2a1f;box-shadow:0 3px 0 #2c8f6a,0 5px 12px rgba(0,0,0,.35)}',
+/* панель клавиш */
+'#kb2{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;z-index:17;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:94vw;pointer-events:none;transition:opacity .5s ease}',
+'#kb2.off{opacity:0}#kb2 .it{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:12px;background:rgba(20,18,32,.66);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font:600 12.5px "Bricolage Grotesque",system-ui,sans-serif;color:rgba(242,238,252,.88)}',
+'#kb2 kbd{min-width:24px;height:24px;font-size:12px;padding:0 6px;border-radius:7px;box-shadow:0 2px 0 #8f89a6,0 3px 6px rgba(0,0,0,.3)}#kb2 .ks{display:flex;gap:3px}',
+'body.kbOn .prompt{bottom:calc(clamp(22px,7vh,72px) + 34px)!important}',
+'@media (max-width:700px),(pointer:coarse){#kb2{display:none}}',
+'#ctl{display:none!important}'].join("");document.head.appendChild(css);
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+/* ---------- верхняя строка ---------- */
+var ARR={"↑":0,"↗":45,"→":90,"↘":135,"↓":180,"↙":225,"←":270,"↖":315};
+function chip(cls,ic,v,l,extra){return '<div class="hc '+cls+'">'+(ic?'<span class="ic">'+ic+'</span>':'')+'<div class="col">'+(v!==""?'<span class="v">'+v+'</span>':'')+(l?'<span class="l">'+esc(l)+'</span>':'')+(extra||'')+'</div></div>'}
+function icon(lbl){var L=lbl.toLowerCase();return /кольц/.test(L)?"💍":/кот/.test(L)?"🐱":/собак/.test(L)?"🐕":/жизн/.test(L)?"❤️":/счёт/.test(L)?"⭐":/рекорд/.test(L)?"🏆":/аптайм/.test(L)?"📈":/исправ|почин/.test(L)?"🔧":/ярус/.test(L)?"🏰":/ход/.test(L)?"🎵":"•"}
+function fmt(s){var parts=String(s).split(" · ").map(function(x){return x.trim()}).filter(Boolean),out=[],lbl0="";
+ parts.forEach(function(p,i){var m;
+  if((m=/^(.*?)\s*(\d+)\s*\/\s*(\d+)$/.exec(p))){var lb=m[1]||lbl0,a=+m[2],b=+m[3];lbl0=lb;out.push(chip("pr",icon(lb),a+'<span style="opacity:.45;font-size:15px">/'+b+'</span>',lb));return}
+  if((m=/^(?:⏱\s*)?(\d+|∞)\s*с$/.exec(p))){var t=m[1],w=t!=="∞"&&+t<=10;out.push(chip("tm"+(w?" warn":""),"⏱",t,"сек"));return}
+  if((m=/^([↑↗→↘↓↙←↖↻])\s*(\d+)\s*м$/.exec(p))){var turn=m[1]==="↻";out.push('<div class="hc nav'+(turn?' turn':'')+'"><span class="arr" style="'+(turn?'':'transform:rotate('+ARR[m[1]]+'deg)')+'">'+(turn?'↻':'↑')+'</span><div class="col"><span class="v">'+m[2]+' м</span><span class="l">'+(turn?'развернись':'до цели')+'</span></div></div>');return}
+  if(p==="выше"||p==="ниже"){out.push(chip("alt "+(p==="выше"?"up":"dn"),p==="выше"?"▲":"▼",p,""));return}
+  if((m=/^(гаст|отрыв)\s+(\d+)\s*м$/.exec(p))){var d=+m[2];out.push(chip("danger"+(m[1]==="гаст"&&d<12?" close":""),m[1]==="гаст"?"👻":"💨",d+" м",m[1]==="гаст"?"до гаста":"отрыв"));return}
+  if((m=/^(Счёт|Жизни|Аптайм|исправлено|починено|рекорд|Ярус|Твой ход):?\s*(\d+%?)$/i.exec(p))){out.push(chip("sc",icon(m[1]),m[2],m[1]));return}
+  if((m=/^(Счёт|рекорд|Жизни)\s*:\s*(\d+)\s*$/i.exec(p))){out.push(chip("sc",icon(m[1]),m[2],m[1]));return}
+  out.push('<div class="hc txt">'+esc(p)+'</div>')});
+ return out.join("")}
+var hudEl=document.getElementById("hud");
+if(hudEl){var cur0="",clrT=0;var desc=Object.getOwnPropertyDescriptor(Node.prototype,"textContent");hudEl.classList.add("h2");
+ function render(t){if(!t){if(!clrT)clrT=setTimeout(function(){clrT=0;if(!cur0){desc.set.call(hudEl,"");hudEl.__sh=""}},180);return}
+  if(clrT){clearTimeout(clrT);clrT=0}var shape=t.replace(/[\d∞]+/g,"#").replace(/[↑↗→↘↓↙←↖]/g,"^"),tmp=document.createElement("div");tmp.innerHTML=fmt(t);
+  if(shape===hudEl.__sh&&hudEl.children.length===tmp.children.length){for(var i=0;i<tmp.children.length;i++){var a=hudEl.children[i],b=tmp.children[i];if(a.className!==b.className)a.className=b.className;if(a.innerHTML!==b.innerHTML)a.innerHTML=b.innerHTML}}
+  else{hudEl.__sh=shape;hudEl.classList.remove("pop");void hudEl.offsetWidth;hudEl.classList.add("pop");hudEl.innerHTML=tmp.innerHTML}}
+ Object.defineProperty(hudEl,"textContent",{configurable:true,get:function(){return cur0},set:function(v){v=v==null?"":String(v);if(v===cur0&&(v||!clrT))return;cur0=v;try{render(v)}catch(e){desc.set.call(hudEl,v)}}})}
+window.hudFmt=fmt;
+/* ---------- подсказка действия: каждая пара «клавиша · действие» — отдельная плашка ---------- */
+var keyRx=/^(E|F|Q|R|G|B|H|C|P|T|M|V|1|2|3|Пробел|Space|Shift|Esc|ЛКМ|ПКМ|\d · \d · \d|[A-Z]|[1-9])$/;
+window.fmtPrompt=function(txt){if(!txt)return "";var p=txt.split(" · "),h=[],i=0;
+ if(/^\d$/.test(p[0])&&p.every(function(x){return /^\d$/.test(x)}))return '<span class="pk">'+p.map(function(x){return "<kbd>"+x+"</kbd>"}).join("")+'<span>выбери</span></span>';
+ while(i<p.length){if(keyRx.test(p[i])&&i+1<p.length){h.push('<span class="pk"><kbd>'+esc(p[i])+'</kbd><span>'+esc(p[i+1])+'</span></span>');i+=2}else{h.push('<span class="pk"><span>'+esc(p[i])+'</span></span>');i++}}
+ return h.join("")};
+var pe=document.getElementById("prompt");if(pe)pe.classList.add("p2");
+/* ---------- панель клавиш по контексту ---------- */
+var kb=document.createElement("div");kb.id="kb2";kb.className="off";document.body.appendChild(kb);
+function K(keys,lab){return [keys,lab]}
+function ctx(){var st=document.getElementById("start");if((st&&!st.hidden)||window.menuOpen||window.__fakeOn||window.__helloOn)return null;
+ if(window.snkOn||window.vsOn||window.catOn||window.mineOn||window.godMode)return null;
+ if(typeof cur!=="undefined"&&cur){
+  if(cur==="snake")return["snake",[K(["W","A","S","D"],"повернуть"),K(["R"],"заново"),K(["Esc"],"выйти")]];
+  if(cur==="bsnake")return["bsn",[K(["W","A","S","D"],"повернуть"),K(["Пробел"],"прыжок"),K(["R"],"заново"),K(["Esc"],"выйти")]];
+  if(cur==="simon")return["simon",[K(["D","F","J","K"],"ноты"),K(["←","→"],"режим"),K(["Esc"],"выйти")]];
+  if(cur==="rack")return["rack",[K(["E"],"перезапустить блок под прицелом"),K(["R"],"заново"),K(["Esc"],"выйти")]];
+  if(cur==="bj")return["bj",[K(["E"],"взять"),K(["F"],"хватит"),K(["Esc"],"выйти")]];
+  if(cur==="shell")return["shell",[K(["E"],"раунд"),K(["1","2","3"],"выбрать"),K(["Esc"],"выйти")]];
+  return null}
+ if(typeof world==="undefined")return null;
+ if(world==="flight"){if(typeof flPh!=="undefined"&&flPh!=="fly"&&flPh!=="escape")return null;return["fly",[K(["W","S"],"нос вниз / вверх"),K(["A","D"],"поворот"),K(["Пробел"],"разгон"),K(["Shift"],"тормоз"),K(["Esc"],"меню")]]}
+ if(typeof inCar!=="undefined"&&inCar)return["car",[K(["W","S"],"газ / тормоз"),K(["A","D"],"руль"),K(["Пробел"],"ручник"),K(["Shift"],"нитро"),K(["B"],"гудок"),K(["C"],"камера"),K(["E"],"выйти")]];
+ if(world==="table"||world==="attic")return["table",[K(["Q"],"встать из-за стола")]];
+ var L=[K(["W","A","S","D"],"идти"),K(["Пробел"],"прыжок"),K(["Shift"],"бег"),K(["C"],"подкат"),K(["E"],"действие"),K(["R"],"эмоции"),K(["P"],"фото")];
+ if(world==="city"&&window.hasWeb)L.splice(4,0,K(["F"],"паутина (держать)"));
+ return["foot:"+world+(window.hasWeb?"w":""),L]}
+var lastK="",showT=0,lastWorld="";
+setInterval(function(){var c=ctx();if(!c){kb.className="off";document.body.classList.remove("kbOn");lastK="";return}
+ if(c[0]!==lastK){lastK=c[0];kb.innerHTML=c[1].map(function(r){return '<span class="it"><span class="ks">'+r[0].map(function(k){return '<kbd class="k2">'+esc(k)+'</kbd>'}).join("")+'</span><span>'+esc(r[1])+'</span></span>'}).join("");showT=Date.now()}
+ /* пешком панель видна 9 с после смены мира, потом прячется (не мешает); в машине, полёте и мини-играх — всегда */
+ var foot=c[0].indexOf("foot")===0,on=!foot||Date.now()-showT<9000;kb.className=on?"":"off";document.body.classList.toggle("kbOn",on)},250);
+window.kbDbg={ctx:ctx};
 })();
 </script>
 </body>
