@@ -5601,6 +5601,10 @@ window.LANG=L;var D={
 "Читать": [
 "Read",
 "Читати"
+],
+"Рисунок за дверью не пускает тех, кто на него смотрит. Пока огонь не горит, войди в него спиной.": [
+"The drawing behind the door won't let in those who look at it. While the fire is unlit, walk into it backwards.",
+"Малюнок за дверима не пускає тих, хто на нього дивиться. Поки вогонь не горить, увійди в нього спиною."
 ]
 },I=L==="en"?0:1;
 window.i18nPick=function(ru,en,uk,cat){return L==="en"?en:L==="uk"?uk:L==="cat"?(cat||ru):ru};
@@ -9895,7 +9899,7 @@ var CODE=[2,0,3,0,4],seq=[],ray=new THREE.Raycaster(),C0=new THREE.Vector2(0,0);
 function aimBook(){if(world!=="room"||cur||window.menuOpen)return null;ray.setFromCamera(C0,cam);ray.far=3.2;var h=ray.intersectObjects(books,true);if(!h.length)return null;var o=h[0].object;while(o&&!o.userData.h)o=o.parent;return o}
 /* книги: вместо кодов разработчика — завуалированные подсказки к пасхалкам */
 var HINTS=[
- ["Змеи лучше видят в темноте.","При свете змея растёт. Съешь двадцать — и экран станет дверью."],
+ ["Змеи лучше видят в темноте.","При свете змея растёт. Съешь двадцать — и экран станет дверью.","Рисунок за дверью не пускает тех, кто на него смотрит. Пока огонь не горит, войди в него спиной."],
  ["Самое дальнее место в аду светится зелёным.","Рядом с золотом в аду ступени уходят ещё глубже."],
  ["Огонь можно вернуть тому, кто его бросил.","Стекло над бездной боится только того, кто уже убегал от огня."],
  ["Свет в соборе ищет цель. Зеркала тяжёлые, но их можно унести.","Кость, забытая на крыше, зовёт того, кто летает на нитях.","Покоривший нити пусть посмотрит на крышу по соседству: там ждут крылья с мотором."],
@@ -13854,7 +13858,7 @@ function trigger(){if(falling||window.brOn||busy)return;falling=1;fallT=0;snd("w
 var corners=[[-3.6,-2.6],[-3.6,2.6],[3.6,-2.6],[3.6,2.6]];setTimeout(function(){try{corners=corners.filter(function(c){return !blocked(c[0],c[1])})}catch(e){}},1500);
 (function(){var ok=false;for(var k=0;k<400&&!ok&&typeof cityHit==="function";k++){var x=rnd(-14,14),z=rnd(-2,14);if(Math.hypot(x,z-.5)<6)continue;if(!cityHit(x,z,.8)){spots.push({w:"city",x:x,z:z});ok=true}}})();
 var glitchM=new THREE.MeshBasicMaterial({map:wallT,transparent:true,opacity:.0,depthWrite:false});spots.forEach(function(s){var m=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1),glitchM);m.rotation.x=-PI/2;m.position.set(s.x,.03,s.z);try{cityG.add(m)}catch(e){}s.m=m});
-var _up=update;update=function(dt){if(falling){fallT+=dt;py-=dt*(2+fallT*9);try{fade.style.opacity=Math.min(1,fallT/.9)}catch(e){}
+var backT=0,_up=update;update=function(dt){if(falling){fallT+=dt;py-=dt*(2+fallT*9);try{fade.style.opacity=Math.min(1,fallT/.9)}catch(e){}
   if(fallT>1){falling=0;try{fade.style.opacity=0;setTimeout(function(){fade.style.background=""},800)}catch(e){}py=0;vy=0;onG=true;enter()}return _up(dt)}
  var r=_up(dt);if(window.brOn||busy||typeof world==="undefined")return r;var t=performance.now()/1000;
  glitchM.opacity=world==="city"?.25+.25*Math.sin(t*13)*Math.sin(t*3.1):0;
@@ -13862,6 +13866,8 @@ var _up=update;update=function(dt){if(falling){fallT+=dt;py-=dt*(2+fallT*9);try{
  if(world==="room"&&!kidOn&&!inCar&&!cur&&moving&&Math.abs(px)>3.3&&Math.abs(pz)>2.3){pushT+=dt;if(pushT>.8)shake=Math.max(shake||0,.05*pushT);if(pushT>2.5){pushT=0;trigger()}}else pushT=Math.max(0,pushT-dt*2);
  if(world==="city"&&!inCar&&spots.some(function(s){return s.w==="city"&&Math.hypot(px-s.x,pz-s.z)<.5}))trigger();
  if(py<-6&&world!=="flight")trigger();
+ /* второй путь: войти спиной в рисунок за открытой дверью, пока портал не зажжён */
+ if(world==="room"&&!kidOn&&!cur&&doorOpen&&!window.portalLit&&keys.KeyS&&!keys.KeyW&&Math.sin(yaw)>.6&&px>3.4&&pz>.75&&pz<2.05){backT+=dt;if(backT>.9){backT=0;trigger()}}else backT=0;
  return r};
 /* ---------------- нарисованный мир за дверью: туда выходишь из бэкрумса ---------------- */
 var KG=window.r14Dbg&&r14Dbg.G,PX=4.0,PZ=1.4,kidOn=false,hits=0,brokeT=0;
