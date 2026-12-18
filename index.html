@@ -6986,6 +6986,8 @@ function H(){var h={"apikey":LB_KEY,"Content-Type":"application/json"};var t=win
 function api(path,opt){return fetch(LB_URL+"/rest/v1/"+path,Object.assign({headers:H()},opt||{})).then(function(r){if(!r.ok)throw new Error(r.status);return r.status===201||r.status===204?null:r.json()})}
 function top(mode,asc){return api("scores?select=name,score,v&mode=eq."+mode+"&score=gt.0&order=score."+(asc?"asc":"desc")+"&limit=60").then(function(rows){var seen={},out=[];(rows||[]).forEach(function(r){if(!seen[r.name]&&out.length<10){seen[r.name]=1;out.push(r)}});return out})}
 var sent={};try{sent=JSON.parse(localStorage.getItem("room_lb_sent")||"{}")}catch(e){}
+/* сезон 2 (2026-12-18): онлайн-таблицы обнулены; рекорды со старых версий не выгружаем — в таблицу попадает только то, что побито после обнуления */
+var EPOCH="2";try{if(localStorage.getItem("room_lb_epoch")!==EPOCH){sent={};MODES.forEach(function(m){var v=Math.floor(m[3]());if(v>0)sent[m[0]]=v});localStorage.setItem("room_lb_sent",JSON.stringify(sent));localStorage.setItem("room_lb_epoch",EPOCH)}}catch(e){}
 var busy=false;function sync(){if(!ON||busy||!nick())return;var m=MODES.find(function(m){return better(m,Math.floor(m[3]()),sent[m[0]])});if(!m)return;var v=Math.floor(m[3]());busy=true;
  api("scores",{method:"POST",headers:Object.assign(H(),{"Prefer":"return=minimal"}),body:JSON.stringify({mode:m[0],name:nick(),score:v})}).then(function(){sent[m[0]]=v;localStorage.setItem("room_lb_sent",JSON.stringify(sent));busy=false;setTimeout(sync,300)}).catch(function(){busy=false})}
 setInterval(sync,5000);
@@ -7034,7 +7036,7 @@ function draw(){if(document.activeElement!==nkI)nkI.value=nick();st.textContent=
  if(ON&&(!c||Date.now()-c.t>60000)){var cc=LBC2[mid]={t:Date.now(),rows:null,e:null};top(mid,m[5]).then(function(r){cc.rows=r||[];if(!w.hidden&&entryMode(cur)===mid)draw()}).catch(function(){cc.e=1;if(!w.hidden&&entryMode(cur)===mid)draw()})}}
 function show(on){["mm","achw","lvw","setw","helpw","acw"].forEach(function(id){var e=document.getElementById(id);if(e)e.hidden=on?true:id!=="mm"});w.hidden=!on;if(on)draw()}
 btn.onclick=function(){show(true)};w.querySelector("#lbBack").onclick=function(){show(false)};
-var nkT=0;function saveNick(){var v=nkI.value.trim().replace(/\s+/g," ").slice(0,16);if(!v||v===nick())return;localStorage.setItem("room_nick",v);sent={};localStorage.removeItem("room_lb_sent");st.textContent="Твои рекорды отправляются автоматически";sync()}
+var nkT=0;function saveNick(){var v=nkI.value.trim().replace(/\s+/g," ").slice(0,16);if(!v||v===nick())return;localStorage.setItem("room_nick",v);st.textContent="Твои рекорды отправляются автоматически";sync()}
 nkI.addEventListener("input",function(){clearTimeout(nkT);nkT=setTimeout(saveNick,700)});nkI.addEventListener("change",saveNick);nkI.addEventListener("blur",saveNick);
 var startEl=document.getElementById("start");if(startEl)new MutationObserver(function(){if(startEl.hidden)w.hidden=true}).observe(startEl,{attributes:true,attributeFilter:["hidden"]});
 window.lbDbg={on:ON,sync:sync,top:top,modes:MODES};
@@ -7153,17 +7155,20 @@ function enterGame(){var $=function(i){return document.getElementById(i)};var st
  if(st&&!st.hidden){st.hidden=true;window.menuOpen=false}}
 function done(pose){if(doneF)return;doneF=true;window.__bibleSeen=true;document.documentElement.classList.remove("fk");window.__fakeOn=false;try{last=performance.now()}catch(e){}
  enterGame();
- if(pose&&typeof world!=="undefined"&&world==="room"){try{px=pose.x;pz=pose.z;yaw=pose.yaw;pitch=pose.pitch}catch(e){}}
+ var hold=pose&&typeof world!=="undefined"&&world==="room";function pin(){if(!hold)return;try{px=pose.x;pz=pose.z;yaw=pose.yaw;pitch=pose.pitch}catch(e){}}pin();
+ /* пока комната преображается — мышь и клавиши не двигают камеру */
+ window.__introLock=true;var blk=function(e){if(window.__introLock){e.stopImmediatePropagation();if(e.type==="keydown"&&/^(Key[WASD]|Arrow|Space)/.test(e.code))e.preventDefault()}};["mousemove","keydown","pointermove","touchmove"].forEach(function(t){addEventListener(t,blk,true)});
+ function unlock(){window.__introLock=false;["mousemove","keydown","pointermove","touchmove"].forEach(function(t){removeEventListener(t,blk,true)});try{keys={}}catch(e){}}
  /* кольцо преображения: старая графика растворяется от центра */
  var ring=document.createElement("div");ring.style.cssText="position:fixed;inset:0;z-index:2147483001;pointer-events:none;mix-blend-mode:screen";document.body.appendChild(ring);
  fr.style.pointerEvents="none";
  try{var A=new (window.AudioContext||window.webkitAudioContext)(),n=A.currentTime;[65.4,98,130.8,196,261.6].forEach(function(f,i){var o=A.createOscillator(),g=A.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.08/(i+1),n+.5+i*.15);g.gain.exponentialRampToValueAtTime(.0001,n+4.2);o.connect(g);g.connect(A.destination);o.start(n);o.stop(n+4.3)})}catch(e){}
  var D=Math.hypot(innerWidth,innerHeight)*.6,T=2600,acc=0,lt=0,warm=0;fr.style.webkitMaskImage=fr.style.maskImage="radial-gradient(circle at 50% 50%, transparent 0px, #000 1px)";
  (function step(now){now=now||performance.now();if(warm<3){warm++;lt=now;requestAnimationFrame(step);return}acc+=Math.min(50,now-lt);lt=now;var k=Math.min(1,acc/T),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,r=e*(D+260),w=Math.max(30,160*(1-k*.5));
-  var m="radial-gradient(circle at 50% 50%, transparent "+Math.max(0,r-w)+"px, #000 "+r+"px)";fr.style.webkitMaskImage=m;fr.style.maskImage=m;
+  pin();var m="radial-gradient(circle at 50% 50%, transparent "+Math.max(0,r-w)+"px, #000 "+r+"px)";fr.style.webkitMaskImage=m;fr.style.maskImage=m;
   fr.style.filter="saturate("+(1-k*.6)+") brightness("+(1+k*.4)+")";
   ring.style.background="radial-gradient(circle at 50% 50%, transparent "+Math.max(0,r-w-30)+"px, rgba(140,255,210,"+(.55*(1-k))+") "+(r-w*.45)+"px, rgba(255,255,255,"+(.7*(1-k))+") "+(r-w*.15)+"px, transparent "+(r+20)+"px)";
-  if(k<1)requestAnimationFrame(step);else{fr.remove();ring.remove()}})()}
+  if(k<1)requestAnimationFrame(step);else{pin();fr.remove();ring.remove();setTimeout(unlock,150)}})()}
 addEventListener("message",function(e){if(e.data&&e.data.fp==="bible"){var ps=e.data.pose;if(typeof window.helloGate==="function"&&!doneF)window.helloGate(function(){done(ps)});else done(ps)}});
 window.fakeDbg={done:done,fr:function(){return fr}};
 })();
