@@ -9413,7 +9413,7 @@ var PSLOTS=4,INF=[{s:"dmg",ic:"🥊",n:"Сила",f:function(l){return "урон
 function IL(k){return (G&&G.inf&&G.inf[k])||0}function pOwned(){return Object.keys(PDEF).filter(function(k){return G.P[k]>0})}function armK(){return Math.max(.3,1-G.P.armor*.08)*Math.pow(.96,IL("arm"))}function xpK(){return 1+G.P.xp*.2+IL("xp")*.15}
 var EDEF={fish:{ic:"🐟",hp:9,sp:72,dmg:8,r:14,xp:1},jelly:{ic:"🪼",hp:22,sp:46,dmg:10,r:16,xp:2},crab:{ic:"🦀",hp:42,sp:56,dmg:14,r:17,xp:3},shark:{ic:"🦈",hp:30,sp:118,dmg:12,r:17,xp:3},skull:{ic:"💀",hp:85,sp:62,dmg:18,r:18,xp:5},ghast:{ic:"👻",hp:900,sp:52,dmg:26,r:44,xp:40,boss:1,nm:"Гаст"},crabK:{ic:"crabK",hp:650,sp:60,dmg:22,r:40,xp:40,boss:1,nm:"Краб-великан"},angler:{ic:"angler",hp:1300,sp:50,dmg:28,r:46,xp:60,boss:1,nm:"Рыба-удильщик"}};
 var G=null,raf=0,lastT=0,keys2={},stick=null,W=0,H=0,DPR=1,SC=1,TOTAL=300;
-function reset(){G={st:"pick",t:0,p:{x:0,y:0,hp:100,inv:0,fx:1,fy:0,face:1,walk:0},lv:1,xp:0,kills:0,W:{orange:{lv:0,t:0},cats:{lv:0,t:0,a:0},hammer:{lv:0,t:0},tape:{lv:0,t:0},aura:{lv:0,t:0}},P:{speed:0,hp:0,magnet:0,cd:0,dmg:0,regen:0,still:0,trail:0,dash:0,thorns:0,vamp:0,boom:0,xp:0,crit:0,armor:0,chill:0},inf:{},stillT:0,trail:[],trT:0,trTick:0,dashT:0,dashCD:0,dashId:0,second:0,pickFn:null,
+function reset(){G={st:"pick",t:0,score:0,bossK:0,p:{x:0,y:0,hp:100,inv:0,fx:1,fy:0,face:1,walk:0},lv:1,xp:0,kills:0,W:{orange:{lv:0,t:0},cats:{lv:0,t:0,a:0},hammer:{lv:0,t:0},tape:{lv:0,t:0},aura:{lv:0,t:0}},P:{speed:0,hp:0,magnet:0,cd:0,dmg:0,regen:0,still:0,trail:0,dash:0,thorns:0,vamp:0,boom:0,xp:0,crit:0,armor:0,chill:0},inf:{},stillT:0,trail:[],trT:0,trTick:0,dashT:0,dashCD:0,dashId:0,second:0,pickFn:null,
  E:[],B:[],gems:[],fx:[],nums:[],spawnT:0,beatT:0,boss:[[70,"crabK"],[150,"ghast"],[230,"angler"]],waves:[60,180],hitS:0,gemS:0,msg:"",msgT:0,pend:0,F:[],EB:[],hamA:[],catA:{},auA:[],miniC:[],miniA:[],fusePend:0};setTimeout(firstCard,30)}
 function need(){return 3+G.lv*3}
 function maxHp(){return 100+G.P.hp*20+IL("hp")*15}
@@ -9453,10 +9453,10 @@ function pick(i){if(G.pickFn)return G.pickFn(i);var c=G.ch[i];if(c.k==="heal")G.
 function pause(on){if(on){G.st="pause";card.innerHTML='<div class="vsT">Пауза</div><div class="vsS">'+fmt(G.t)+' · уровень '+G.lv+' · врагов съедено '+G.kills+'</div><div class="vsBtns"><button id="vsRes">▶ Продолжить</button><button id="vsQuit" class="alt">Выйти в меню</button></div>';card.hidden=false;
  card.querySelector("#vsRes").onclick=function(){pause(false)};card.querySelector("#vsQuit").onclick=quit}else{G.st="play";card.hidden=true;lastT=performance.now()}}
 function quit(){location.reload()}
-function finish(win){G.st=win?"win":"dead";snd(win?"win":"die");var best=0;try{best=+localStorage.getItem("room_vs_best")||0;if(G.t>best){best=G.t;localStorage.setItem("room_vs_best",String(Math.floor(G.t)))}if(win){var g=JSON.parse(localStorage.getItem("ach")||"{}");g.vs=1;localStorage.setItem("ach",JSON.stringify(g))}}catch(e){}
+function finish(win){G.st=win?"win":"dead";snd(win?"win":"die");var best=0,fin=G.score+G.lv*50+Math.floor(G.t)*3+(win?2000+Math.round(Math.max(0,G.p.hp))*10:0),bestS=0;G.final=fin;try{bestS=+localStorage.getItem("room_vs2_best")||0;if(fin>bestS){bestS=fin;localStorage.setItem("room_vs2_best",String(fin))}best=+localStorage.getItem("room_vs_best")||0;if(G.t>best){best=G.t;localStorage.setItem("room_vs_best",String(Math.floor(G.t)))}if(win){var g=JSON.parse(localStorage.getItem("ach")||"{}");g.vs=1;localStorage.setItem("ach",JSON.stringify(g))}}catch(e){}
  window.vsWin=win||window.vsWin;
  card.innerHTML='<div class="vsT">'+(win?"Мегалодон тебя выплюнул!":"Переварен…")+'</div><div class="vsS">'+(win?"Ты продержался все 5 минут. Достижение «Несъедобный» получено 🦈":"Желудок оказался сильнее. Попробуй другую сборку!")+'</div>'+
-  '<div class="vsStats"><div><b>'+fmt(G.t)+'</b>время</div><div><b>'+G.lv+'</b>уровень</div><div><b>'+G.kills+'</b>съедено врагов</div><div><b>'+fmt(best)+'</b>рекорд</div></div>'+
+  '<div class="vsStats"><div><b>'+fin+'</b>очки</div><div><b>'+fmt(G.t)+'</b>время</div><div><b>'+G.lv+'</b>уровень</div><div><b>'+G.kills+'</b>съедено врагов</div><div><b>'+bestS+'</b>рекорд</div></div>'+
   '<div class="vsIcons">'+Object.keys(G.W).filter(function(k){return G.W[k].lv}).map(function(k){return "<span>"+WDEF[k].ic+"<small>"+G.W[k].lv+"</small></span>"}).join("")+'</div>'+
   '<div class="vsBtns"><button id="vsAgain">Ещё раз</button><button id="vsQuit" class="alt">'+(window.endingDone?"Конец":"В меню")+'</button></div>';card.hidden=false;
  card.querySelector("#vsAgain").onclick=function(){card.hidden=true;reset();say2("Ещё раунд! Продержись 5 минут",2.5)};card.querySelector("#vsQuit").onclick=function(){if(window.endingDone){window.vsOn=false;window.menuOpen=false;root.hidden=true;showFin()}else quit()}}
@@ -9466,7 +9466,7 @@ function spawn(type,ang,dist){var d=EDEF[type],a=ang===undefined?Math.random()*6
  G.E.push({x:G.p.x+Math.cos(a)*R,y:G.p.y+Math.sin(a)*R,hp:d.hp*k,max:d.hp*k,r:d.r,sp:d.sp*(1+Math.min(.35,G.t/900)),dmg:d.dmg,xp:d.xp,ic:d.ic,boss:d.boss,type:type,fl:0,kx:0,ky:0,ph:Math.random()*6,cat:0,tp:0,at:0,dash:0})}
 function pickType(){var t=G.t,r=Math.random();if(t>200&&r<.14)return "skull";if(t>150&&r<.3)return "shark";if(t>90&&r<.45)return "crab";if(t>40&&r<.6)return "jelly";return "fish"}
 function hurtE(e,dmg,kx,ky){dmg*=dmgK();if(Math.random()<G.P.crit*.08+IL("crit")*.03)dmg*=2;e.hp-=dmg;e.fl=.12;if(kx!==undefined){e.kx+=kx;e.ky+=ky}if(G.nums.length<50)G.nums.push({x:e.x,y:e.y-e.r,t:0,v:Math.round(dmg)});if(G.hitS<=0){snd("hit");G.hitS=.06}}
-function killE(i){var e=G.E[i];G.kills++;if(G.P.vamp&&Math.random()<.07*G.P.vamp)G.p.hp=Math.min(maxHp(),G.p.hp+3+G.P.vamp);
+function killE(i){var e=G.E[i];G.kills++;G.score+=e.boss?1500:10+Math.floor(G.t/30)*2;if(e.boss)G.bossK++;if(G.P.vamp&&Math.random()<.07*G.P.vamp)G.p.hp=Math.min(maxHp(),G.p.hp+3+G.P.vamp);
  if(G.P.boom){var BR=38+G.P.boom*8;G.fx.push({ring:1,x:e.x,y:e.y,t:0,l:.25,R:BR});G.E.forEach(function(o){if(o!==e&&Math.abs(o.x-e.x)<BR+o.r&&Math.abs(o.y-e.y)<BR+o.r&&Math.hypot(o.x-e.x,o.y-e.y)<BR+o.r)hurtE(o,6+G.P.boom*5)})}
  var n=e.boss?12:1;for(var q=0;q<n;q++)G.gems.push({x:e.x+(Math.random()-.5)*(e.boss?60:6),y:e.y+(Math.random()-.5)*(e.boss?60:6),v:e.boss?Math.ceil(e.xp/12):e.xp,m:0});
  for(var f=0;f<(e.boss?30:6);f++)G.fx.push({x:e.x,y:e.y,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,t:0,l:.45,c:e.boss?"#e8b0c8":"#ffb3c0"});
@@ -9605,7 +9605,7 @@ function draw(){var p=G.p,X=cx;X.setTransform(DPR,0,0,DPR,0,0);var sh=G.shake?(M
  /* HUD */
  X.fillStyle="rgba(0,0,0,.45)";X.fillRect(0,0,W,8);X.fillStyle="#5be3a8";X.fillRect(0,0,W*Math.min(1,G.xp/need()),8);
  X.fillStyle="#fff";X.textAlign="center";X.font="700 26px system-ui,sans-serif";X.fillText(fmt(Math.max(0,TOTAL-G.t)),W/2,44);X.font="600 12px system-ui,sans-serif";X.fillStyle="rgba(255,255,255,.7)";X.fillText("до спасения",W/2,60);
- X.textAlign="left";X.font="700 15px system-ui,sans-serif";X.fillStyle="#fff";X.fillText("Ур. "+G.lv,14,32);X.fillText("💀 "+G.kills,14,52);
+ X.textAlign="left";X.font="700 15px system-ui,sans-serif";X.fillStyle="#fff";X.fillText("Ур. "+G.lv,14,32);X.fillText("💀 "+G.kills+"   ★ "+G.score,14,52);
  var hw=Math.min(240,W*.4);X.fillStyle="rgba(0,0,0,.5)";X.fillRect(W-hw-14,20,hw,12);X.fillStyle=p.hp<maxHp()*.3?"#ff5a5a":"#ff7a8a";X.fillRect(W-hw-14,20,hw*p.hp/maxHp(),12);X.textAlign="right";X.font="600 11px system-ui,sans-serif";X.fillStyle="#fff";X.fillText(Math.ceil(p.hp)+" / "+maxHp(),W-14,48);
  var ix=14;Object.keys(G.W).forEach(function(k){if(!G.W[k].lv)return;var im=spr(WDEF[k].ic,22);X.drawImage(im,ix,64);X.fillStyle="#5be3a8";X.font="700 10px system-ui";X.textAlign="left";X.fillText(G.W[k].lv,ix+24,90);ix+=38});
  ix=14;Object.keys(G.P).forEach(function(k){if(!G.P[k])return;var im=spr(PDEF[k].ic,16);X.drawImage(im,ix,96);X.fillStyle="#cfc6ee";X.font="700 9px system-ui";X.fillText(G.P[k],ix+19,114);ix+=30});
@@ -12261,7 +12261,7 @@ window.srunDbg={get:function(){return run},start:start,finish:finish,fmt:fmtT};
 function lsg(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}function lss(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function A(m,s){try{if(window.lbAfter)lbAfter(m,s||0)}catch(e){}}
 /* ---------- 1. таблица после каждого занятия ---------- */
-var FL={mineOn:"mine",catOn:"korr",vsOn:"vs"},prev={};
+var FL={mineOn:"mine",catOn:"korr",vsOn:"vs2"},prev={};
 setInterval(function(){for(var k in FL){var v=!!window[k];if(prev[k]&&!v)(function(m){setTimeout(function(){A(m,0)},700)})(FL[k]);prev[k]=v}},300);
 if(typeof endGame==="function"){var _eg=endGame;endGame=function(n,score){var r=_eg.apply(this,arguments);if(n==="snake"||n==="rack"){var sc=score;setTimeout(function(){A(n,sc)},1500)}return r}}
 if(window.recMin){var _rm=window.recMin;window.recMin=function(id,v){var r=_rm.apply(this,arguments);if(/^(dr|wb|dg)\d$/.test(id)||id==="speedrun"){var vv=Math.round(v);setTimeout(function(){A(id,vv)},id==="speedrun"?3500:1800)}return r}}
@@ -12399,7 +12399,7 @@ window.uiDbg={filt:filt};
 })();
 /* ===== сброс сохранений ===== */
 (function(){var KEEP=/^(room_set|vol|room_lang|room_mus|room_nick|room_lb_cfg|room_auth|room_cloud_t|room_fake_seen|room_fake_mig)$/;
- function wipe(all){try{var ks=[];for(var i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(function(k){if(KEEP.test(k)&&!(all&&k==="room_fake_seen"))return;if(!all&&(k==="room_play"||k==="room_night"||k==="ach"||k==="room_best"||k==="room_songs"||k==="room_vs_best"||k==="room_mine_best"||k==="room_fp_best"))return;localStorage.removeItem(k)});sessionStorage.clear()}catch(e){}location.reload()}
+ function wipe(all){try{var ks=[];for(var i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(function(k){if(KEEP.test(k)&&!(all&&k==="room_fake_seen"))return;if(!all&&(k==="room_play"||k==="room_night"||k==="ach"||k==="room_best"||k==="room_songs"||k==="room_vs_best"||k==="room_vs2_best"||k==="room_mine_best"||k==="room_fp_best"))return;localStorage.removeItem(k)});sessionStorage.clear()}catch(e){}location.reload()}
  function mk(){var g=document.getElementById("setg");if(!g||g.querySelector(".rst"))return;var r=document.createElement("div");r.className="rst";
   [["Сбросить прогресс",false],["Сбросить всё, включая достижения",true]].forEach(function(b){var x=document.createElement("button");x.textContent=b[0];var t=0;x.onclick=function(){if(x.classList.contains("arm")){wipe(b[1]);return}x.classList.add("arm");x.textContent="Точно? Нажми ещё раз";clearTimeout(t);t=setTimeout(function(){x.classList.remove("arm");x.textContent=b[0]},3000)};r.appendChild(x)});g.appendChild(r)}
  mk();new MutationObserver(mk).observe(document.getElementById("setg")||document.body,{childList:true});
@@ -12475,7 +12475,7 @@ function sec(v){return (v/10).toFixed(1)+" с"}
 var MODES=[["speedrun","⏱️","Спидран: вся игра",function(){return J("room_rec_min").speedrun||0},function(v){return window.srunFmt?srunFmt(v):sec(v)},1],
  ["mine","⛏️","Глубинный тир",function(){return N("room_mine_best")},""],
  ["korr","🐱","Которидор",function(){return N("room_korr_best")},""],
- ["vs","🦈","Желудок мегалодона",function(){return N("room_vs_best")}," с"],
+ ["vs2","🦈","Желудок мегалодона",function(){return N("room_vs2_best")},""],
  ["bsn","🟩","Большая змейка",function(){try{return +(JSON.parse(localStorage.getItem("room_bsn")||"{}").best)||0}catch(e){return 0}},""],
  ["snk2","🐍","Змеиный край",function(){try{return +(JSON.parse(localStorage.getItem("room_snk2")||"{}").best)||0}catch(e){return 0}},""],
  ["dr1","🐉","Драконьи кольца",function(){return J("room_rec_min").dr1||0},sec,1],
@@ -12544,13 +12544,13 @@ var w=document.createElement("div");w.id="lbw";w.hidden=true;w.innerHTML='<h2 st
 var ref=document.getElementById("achw");(ref?ref.parentNode:mm.parentNode).insertBefore(w,ref?ref.nextSibling:null);
 var nkI=w.querySelector("#lbNick"),st=w.querySelector("#lbSt"),g=w.querySelector("#lbg");nkI.addEventListener("keydown",function(e){e.stopPropagation();if(e.key==="Enter")nkI.blur()});
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-var GRP=[["Игра",["speedrun","ach","play"]],["Миссии",["dr","wb","dg"]],["Арены",["mine","korr","vs","snk2","bsn"]],["Разное",["combo","speed","snake","rack"]],["Песни",["rsum"].concat((window.rhSongNames||[]).map(function(n,i){return "s"+i}))]];
+var GRP=[["Игра",["speedrun","ach","play"]],["Миссии",["dr","wb","dg"]],["Арены",["mine","korr","vs2","snk2","bsn"]],["Разное",["combo","speed","snake","rack"]],["Песни",["rsum"].concat((window.rhSongNames||[]).map(function(n,i){return "s"+i}))]];
 var LOOPS={dr:["dr1","dr2","dr3"],wb:["wb1","wb2","wb3"],dg:["dg1","dg2","dg3"]},LT={dr:"Драконьи кольца",wb:"Паутинный забег",dg:"Собаколюды: комбо ×20"};
 var cur="speedrun",loopI={dr:0,wb:0,dg:0},LBC2={};try{cur=localStorage.getItem("room_lbcur")||"speedrun"}catch(e){}
 function M(id){return MODES.find(function(m){return m[0]===id})}
 /* без спойлеров: таблица видна, только если у игрока есть свой результат в этом режиме */
 var OPEN={speedrun:1,ach:1,play:1};
-function had(id){if(OPEN[id])return true;var m=M(id);if(!m)return false;var v=0;try{v=+m[3]()||0}catch(e){}if(v>0||myB(id)>0)return true;if(id==="rsum")return MODES.some(function(x){return /^s\d+$/.test(x[0])&&had(x[0])});return false}
+function had(id){if(OPEN[id])return true;if(id==="vs2"&&N("room_vs_best")>0)return true;var m=M(id);if(!m)return false;var v=0;try{v=+m[3]()||0}catch(e){}if(v>0||myB(id)>0)return true;if(id==="rsum")return MODES.some(function(x){return /^s\d+$/.test(x[0])&&had(x[0])});return false}
 function seenE(id){return LOOPS[id]?LOOPS[id].some(had):had(id)}
 function entryMode(id){return LOOPS[id]?LOOPS[id][loopI[id]]:id}
 function draw(){if(document.activeElement!==nkI)nkI.value=nick();st.textContent=!ON?"Онлайн не подключён · показаны только твои рекорды":!nick()?"Впиши ник — он сохранится сам, и рекорды попадут в общую таблицу":"Рекорды отправляются сами, как только ты их ставишь";
@@ -12590,7 +12590,7 @@ var GOOGLE=true; /* включить после настройки Google в Sup
 /* ключи, которые не уходят в облако и не перезаписываются из него */
 var LOCAL=/^(room_auth|room_cloud_t|room_lb_cfg|room_lb_sent|room_intro_bak|room_set|vol|room_lang|room_mus|room_fake_seen|room_fake_mig)$/;
 /* «копилка»: рекорды и открытия, их всегда объединяем */
-var META=/^(ach|room_best|room_songs|room_vs_best|room_mine_best|room_fp_best|room_korr_best|room_tapes|room_outfits_seen|room_seen|room_rec|room_rec_min|room_ng_max)$/;
+var META=/^(ach|room_best|room_songs|room_vs_best|room_vs2_best|room_mine_best|room_fp_best|room_korr_best|room_tapes|room_outfits_seen|room_seen|room_rec|room_rec_min|room_ng_max)$/;
 var S=null;try{S=JSON.parse(localStorage.getItem(AK)||"null")}catch(e){}
 function saveS(){if(S)localStorage.setItem(AK,JSON.stringify(S));else localStorage.removeItem(AK)}
 var just=false,err="";
@@ -12866,7 +12866,7 @@ var CARDS=[
  {i:"🐕",n:"Собачья миссия",b:[0,1,2].map(function(l){return{t:"Круг "+ROMAN[l],s:function(){return fmtT(recMinV("dg"+(l+1)))},go:function(){dogs(l)},f:lp(l,"dg")}})},
  {i:"🐈",n:"Котосбор",b:[0,1,2].map(function(l){return{t:"Круг "+ROMAN[l],s:function(){return ["5 котов","10 из 14","10 из 16"][l]},go:function(){catsM(l)},f:lp(l)}})},
  {i:"🎲",n:"Чердак",b:[{t:"Спички",s:function(){return "Круг II"},go:function(){attic("nim")},f:lp(1)},{t:"Круг",s:function(){return "Круг II"},go:function(){attic("circle")},f:lp(1)},{t:"Дуэль",s:function(){return "Круг III"},go:function(){attic("duel")},f:lp(2)}]},
- {i:"⚔️",n:"Арены",b:[{t:"Тир",s:function(){return bestN("room_mine_best")||"—"},go:function(){code("22222")},f:function(){return had("mine","room_mine_best","mine")},h:1},{t:"Которидор",s:function(){return bestN("room_korr_best")||"—"},go:function(){if(window.catRunStart){srunT();catRunStart(function(){})}},f:function(){return had("korr","room_korr_best","endless")||!!J("ach",{}).catrun},h:1},{t:"Мегалодон",s:function(){return bestN("room_vs_best")||"—"},go:function(){code("31415")},f:function(){return had("vs","room_vs_best","vs")},h:1},{t:"Большая змейка",s:function(){var o=J("room_bsn",{});return o.gate?(o.best||"—"):"🔒 ворота в змейке"},go:function(){var o=J("room_bsn",{});if(!o.gate){toast("🔒 Сначала найди выход из змейки на компьютере",2400);return}srunT();try{if(world!=="room")setWorld("room")}catch(e){}setTimeout(function(){try{px=-2.75;pz=.1;yaw=Math.PI/2;pitch=-.12;startGame("bsnake")}catch(e){}},400)},f:function(){return !!J("room_bsn",{}).gate||srvB("bsn")>0},h:1},{t:"Змеиный край",s:function(){var o=J("room_snk2",{});return o.u?(o.best||"—"):"🔒 20 в змейке в темноте"},go:function(){var o=J("room_snk2",{});if(!o.u){toast("🔒 Сначала набери 20 в змейке на компьютере при выключенном свете",2400);return}srunT();if(window.snkStart)snkStart()},f:function(){return !!J("room_snk2",{}).u||srvB("snk2")>0},h:1}]},
+ {i:"⚔️",n:"Арены",b:[{t:"Тир",s:function(){return bestN("room_mine_best")||"—"},go:function(){code("22222")},f:function(){return had("mine","room_mine_best","mine")},h:1},{t:"Которидор",s:function(){return bestN("room_korr_best")||"—"},go:function(){if(window.catRunStart){srunT();catRunStart(function(){})}},f:function(){return had("korr","room_korr_best","endless")||!!J("ach",{}).catrun},h:1},{t:"Мегалодон",s:function(){return bestN("room_vs2_best")||"—"},go:function(){code("31415")},f:function(){return had("vs","room_vs_best","vs")||had("vs2","room_vs2_best","vs")},h:1},{t:"Большая змейка",s:function(){var o=J("room_bsn",{});return o.gate?(o.best||"—"):"🔒 ворота в змейке"},go:function(){var o=J("room_bsn",{});if(!o.gate){toast("🔒 Сначала найди выход из змейки на компьютере",2400);return}srunT();try{if(world!=="room")setWorld("room")}catch(e){}setTimeout(function(){try{px=-2.75;pz=.1;yaw=Math.PI/2;pitch=-.12;startGame("bsnake")}catch(e){}},400)},f:function(){return !!J("room_bsn",{}).gate||srvB("bsn")>0},h:1},{t:"Змеиный край",s:function(){var o=J("room_snk2",{});return o.u?(o.best||"—"):"🔒 20 в змейке в темноте"},go:function(){var o=J("room_snk2",{});if(!o.u){toast("🔒 Сначала набери 20 в змейке на компьютере при выключенном свете",2400);return}srunT();if(window.snkStart)snkStart()},f:function(){return !!J("room_snk2",{}).u||srvB("snk2")>0},h:1}]},
  {i:"🎵",n:"Песни",b:[{t:"Колонка",s:function(){var v=songBest();return v?"Σ "+v:"—"},go:function(){songs()}}]}];
 function draw(){var u=unlocked();
  if(!u){w.innerHTML='<h2 style="margin:0">Испытания</h2><div class="lockbig">🔒</div><div class="sub">Пройди игру до конца — и здесь откроются все трассы и варианты кругов, чтобы соревноваться без перепрохождения.</div><button class="go alt" id="chBack">← Назад</button>';}
