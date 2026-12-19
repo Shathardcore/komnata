@@ -5705,6 +5705,10 @@ window.LANG=L;var D={
 "↺ Заново": [
 "↺ Again",
 "↺ Знову"
+],
+"🔓 Все испытания открыты": [
+"🔓 All challenges unlocked",
+"🔓 Усі випробування відкрито"
 ]
 },I=L==="en"?0:1;
 window.i18nPick=function(ru,en,uk,cat){return L==="en"?en:L==="uk"?uk:L==="cat"?(cat||ru):ru};
@@ -10020,7 +10024,7 @@ var HINTS=[
 function showHint(i){var L=HINTS[i],k=hp[i]%L.length;hp[i]++;
  if(!hEl){hEl=document.createElement("div");hEl.id="bookH";document.body.appendChild(hEl);var st=document.createElement("style");st.textContent="#bookH{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);max-width:min(520px,86vw);padding:16px 22px 14px;background:linear-gradient(#f3e6c4,#e4d0a0);color:#3a2a18;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 30px rgba(120,80,30,.25);font:italic 18px/1.4 Georgia,serif;text-align:center;z-index:40;pointer-events:none;opacity:0;transition:opacity .35s}#bookH.on{opacity:1}#bookH small{display:block;margin-top:8px;font:12px system-ui;opacity:.55;font-style:normal}";document.head.appendChild(st)}
  hEl.innerHTML="";var t=document.createElement("div");t.textContent="«"+L[k]+"»";var sm=document.createElement("small");hEl.appendChild(t);hEl.classList.add("on");clearTimeout(hT);hT=setTimeout(function(){hEl.classList.remove("on")},6500)}
-function pressBook(b){b.userData.pull=1;try{osc("triangle",300+b.userData.i*90,200+b.userData.i*90,.09,.06)}catch(e){}try{sfx("click")}catch(e){}showHint(b.userData.i)}
+function pressBook(b){b.userData.pull=1;try{osc("triangle",300+b.userData.i*90,200+b.userData.i*90,.09,.06)}catch(e){}try{sfx("click")}catch(e){}showHint(b.userData.i);seq.push(b.userData.i+1);if(seq.length>5)seq.shift();if(seq.join("")==="13121"){seq=[];try{localStorage.setItem("room_ch_all","1")}catch(e){}window.__chAll=true;try{sfx("win")}catch(e){}toast("🔓 Все испытания открыты",2600)}}
 window.bookHints=HINTS;
 function codeCity(){if(world!=="city")setWorld("city")}
 var CODES={
@@ -12839,6 +12843,7 @@ mm.insertBefore(T,mm.firstChild);mm.insertBefore(P,T);mm.classList.add("mm2");
 function accSub(){var b=$("mAcc");if(!b)return;var nk="";try{nk=localStorage.getItem("room_nick")||""}catch(e){}var s=b.querySelector(".sb");if(!nk){if(s)s.remove();return}if(!s){s=document.createElement("span");s.className="sb notr";b.appendChild(s)}if(s.textContent!==nk)s.textContent=nk}
 
 /* ---------- открыто ли ---------- */
+try{if(localStorage.getItem("room_ch_all")==="1")window.__chAll=true}catch(e){}
 function unlocked(){var a=J("ach",{});if(a.end||a.truend)return true;try{if((+localStorage.getItem("room_ng")||0)>=1)return true}catch(e){}return !!window.__chAll}
 function upd(){var u=unlocked(),sb=ch.querySelector(".sb");ch.classList.toggle("lock",!u);ch.setAttribute("data-ic",u?"⚔️":"🔒");sb.textContent=u?"":"после финала";accSub()}
 upd();setInterval(function(){if(vis($("start")))upd()},1500);
@@ -12866,7 +12871,7 @@ var CARDS=[
 function draw(){var u=unlocked();
  if(!u){w.innerHTML='<h2 style="margin:0">Испытания</h2><div class="lockbig">🔒</div><div class="sub">Пройди игру до конца — и здесь откроются все трассы и варианты кругов, чтобы соревноваться без перепрохождения.</div><button class="go alt" id="chBack">← Назад</button>';}
  else{var h='<h2 style="margin:0">Испытания</h2><div class="sub">Любая трасса и любой круг — сразу. Рекорды идут в свои таблицы.</div><div class="g">';
-  CARDS.forEach(function(c,ci){var any=c.b.some(function(b){return !b.f||b.f()});h+='<div class="c"><div class="hd"><i>'+(any?c.i:"🔒")+'</i><span>'+(any?c.n:"???")+'</span></div><div class="bs">';c.b.forEach(function(b,bi){var ok=!b.f||b.f();h+=ok?'<button data-c="'+ci+'" data-b="'+bi+'"><span>'+b.t+'</span><small class="notr">'+b.s()+'</small></button>':'<button disabled><span>'+(b.h||!any?"???":b.t)+'</span><small class="notr">🔒</small></button>'});h+='</div></div>'});
+  CARDS.forEach(function(c,ci){var any=c.b.some(function(b){return window.__chAll||!b.f||b.f()});h+='<div class="c"><div class="hd"><i>'+(any?c.i:"🔒")+'</i><span>'+(any?c.n:"???")+'</span></div><div class="bs">';c.b.forEach(function(b,bi){var ok=window.__chAll||!b.f||b.f();h+=ok?'<button data-c="'+ci+'" data-b="'+bi+'"><span>'+b.t+'</span><small class="notr">'+b.s()+'</small></button>':'<button disabled><span>'+(b.h||!any?"???":b.t)+'</span><small class="notr">🔒</small></button>'});h+='</div></div>'});
   w.innerHTML=h+'</div><button class="go alt" id="chBack">← Назад</button>'}
  w.querySelector("#chBack").onclick=function(){show(false)};
  w.querySelectorAll(".c button[data-c]").forEach(function(b){b.onclick=function(){var c=CARDS[+b.dataset.c].b[+b.dataset.b];launch(c.go)}})}
